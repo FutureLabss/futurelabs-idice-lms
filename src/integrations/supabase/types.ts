@@ -2155,6 +2155,39 @@ isOneToOne: true
                     "hidden"?: boolean,"hub_id"?: string,"id"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: []
+                },"barrier_actions": {
+                  Row: {
+                    "body": string,"category": string | null,"created_at": string,"created_by": string | null,"hub_id": string,"id": string,"session_id": string | null,"title": string,"updated_at": string
+                  }
+                  Insert: {
+                    "body": string,"category"?: string | null,"created_at"?: string,"created_by"?: string | null,"hub_id"?: string,"id"?: string,"session_id"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string | null,"created_at"?: string,"created_by"?: string | null,"hub_id"?: string,"id"?: string,"session_id"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: []
+                },"participation_barrier_updates": {
+                  Row: {
+                    "author_id": string | null,"barrier_id": string,"body": string | null,"created_at": string,"from_learner": boolean,"hub_id": string,"id": string,"shared_with_learner": boolean,"status_from": string | null,"status_to": string | null
+                  }
+                  Insert: {
+                    "author_id"?: string | null,"barrier_id": string,"body"?: string | null,"created_at"?: string,"from_learner"?: boolean,"hub_id"?: string,"id"?: string,"shared_with_learner"?: boolean,"status_from"?: string | null,"status_to"?: string | null
+                  }
+                  Update: {
+                    "author_id"?: string | null,"barrier_id"?: string,"body"?: string | null,"created_at"?: string,"from_learner"?: boolean,"hub_id"?: string,"id"?: string,"shared_with_learner"?: boolean,"status_from"?: string | null,"status_to"?: string | null
+                  }
+                  Relationships: []
+                },"participation_barriers": {
+                  Row: {
+                    "category": string,"closed_at": string | null,"cohort_id": string | null,"created_at": string,"description": string,"first_response_at": string | null,"help_wanted": string | null,"hub_id": string,"id": string,"impact": string,"reference": string,"status": string,"student_id": string,"updated_at": string
+                  }
+                  Insert: {
+                    "category": string,"closed_at"?: string | null,"cohort_id"?: string | null,"created_at"?: string,"description": string,"first_response_at"?: string | null,"help_wanted"?: string | null,"hub_id"?: string,"id"?: string,"impact": string,"reference": string,"status"?: string,"student_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: string,"closed_at"?: string | null,"cohort_id"?: string | null,"created_at"?: string,"description"?: string,"first_response_at"?: string | null,"help_wanted"?: string | null,"hub_id"?: string,"id"?: string,"impact"?: string,"reference"?: string,"status"?: string,"student_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: []
                 },"program_sessions": {
                   Row: {
                     "attrition_buffer_pct": number,"created_at": string,"end_date": string | null,"enrolment_target": number | null,"hub_id": string,"id": string,"name": string,"start_date": string | null,"updated_at": string

@@ -38,6 +38,7 @@ import {
   Award,
   UserMinus,
   Signal,
+  HandHelping,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -67,6 +68,7 @@ const adminNav = [
   { to: '/admin/cohorts', icon: BookOpen, label: 'Cohorts' },
   { to: '/admin/sessions', icon: CalendarRange, label: 'Sessions & Tracks' },
   { to: '/admin/data-support', icon: Signal, label: 'Data Support' },
+  { to: '/admin/barriers', icon: HandHelping, label: 'Participation Barriers' },
   { to: '/admin/certificates', icon: Award, label: 'Certificates' },
   { to: '/admin/dropouts', icon: UserMinus, label: 'Dropped off' },
   { to: '/admin/staff-invitations', icon: Mail, label: 'Staff Invitations' },
@@ -82,6 +84,7 @@ const studentNav = [
   { to: '/student', icon: LayoutDashboard, label: 'My Dashboard' },
   { to: '/student/classrooms', icon: School, label: 'My Classrooms' },
   { to: '/student/data-support', icon: Signal, label: 'Data Support' },
+  { to: '/student/barriers', icon: HandHelping, label: 'Barriers to Taking Part' },
   { to: '/student/notifications', icon: Bell, label: 'Notifications' },
   { to: '/student/invoices', icon: FileText, label: 'My Invoices' },
   { to: '/student/payments', icon: CreditCard, label: 'Payment History' },
@@ -89,6 +92,7 @@ const studentNav = [
 
 const staffNav = [
   { to: '/staff/classrooms', icon: School, label: 'My Classrooms' },
+  { to: '/staff/barriers', icon: HandHelping, label: "Learners' Barriers" },
   { to: '/notifications', icon: Bell, label: 'Notifications' },
   { to: '/staff/invitations', icon: Inbox, label: 'My Invitations' },
   { to: '/staff/invoices', icon: FileText, label: 'Invoice Company' },
