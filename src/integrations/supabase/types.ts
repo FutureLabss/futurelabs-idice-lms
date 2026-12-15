@@ -549,6 +549,25 @@ isOneToOne: false
       referencedColumns: ["hub_id","id"]
     }
                   ]
+                },"cohort_announcements": {
+                  Row: {
+                    "author_id": string | null,"body": string,"cohort_id": string,"created_at": string,"hub_id": string,"id": string,"pinned": boolean,"title": string,"updated_at": string
+                  }
+                  Insert: {
+                    "author_id"?: string | null,"body": string,"cohort_id": string,"created_at"?: string,"hub_id"?: string,"id"?: string,"pinned"?: boolean,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string,"cohort_id"?: string,"created_at"?: string,"hub_id"?: string,"id"?: string,"pinned"?: boolean,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cohort_announcements_hub_id_cohort_id_fkey"
+      columns: ["hub_id","cohort_id"]
+isOneToOne: false
+      referencedRelation: "cohorts"
+      referencedColumns: ["hub_id","id"]
+    }
+                  ]
                 },"cohort_students": {
                   Row: {
                     "auto_graduation_status": string,"cohort_id": string,"enrollment_id": string | null,"final_graduation_status": string | null,"graduation_override": string | null,"graduation_override_at": string | null,"graduation_override_by": string | null,"graduation_override_reason": string | null,"hub_id": string,"id": string,"joined_at": string,"status": string,"student_id": string

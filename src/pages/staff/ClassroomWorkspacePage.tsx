@@ -35,6 +35,7 @@ import {
   LayoutList, Layers, PlayCircle, CheckCircle, XCircle, Pencil, Eye, RefreshCw,
   UserPlus, UserMinus, UserCheck, Trash2, Bell,
 } from 'lucide-react';
+import { CohortAnnouncementsPanel } from '@/components/cohort/CohortAnnouncementsPanel';
 import { downloadICS } from '@/lib/ics';
 import { StudentRiskPanel } from '@/components/classroom/StudentRiskPanel';
 import { useCertificates } from '@/hooks/useCertificates';
@@ -221,6 +222,36 @@ function SubmissionsModal({ assignment }: { assignment: any }) {
         </div>
       ))}
       {submissions.length === 0 && <p className="text-center text-muted-foreground py-6">No submissions yet</p>}
+    </div>
+  );
+}
+
+function StaffAnnouncementsTab({ cohorts, userId, isLead }: {
+  cohorts: { id: string; cohort_label: string; status: string }[];
+  userId?: string;
+  isLead: boolean;
+}) {
+  const open = cohorts.filter(c => c.status !== 'archived');
+  const [cohortId, setCohortId] = useState('');
+  const selected = cohortId || open[0]?.id || '';
+
+  if (open.length === 0) {
+    return <p className="py-10 text-center text-sm text-muted-foreground">This classroom has no cohorts to post to yet.</p>;
+  }
+  return (
+    <div className="space-y-4">
+      <div className="max-w-xs">
+        <Label>Cohort</Label>
+        <Select value={selected} onValueChange={setCohortId}>
+          <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
+          <SelectContent>{open.map(c => <SelectItem key={c.id} value={c.id}>{c.cohort_label}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>
+      <CohortAnnouncementsPanel
+        cohortId={selected}
+        canPost
+        canManage={row => isLead || (!!userId && row.author_id === userId)}
+      />
     </div>
   );
 }
@@ -769,7 +800,11 @@ export default function ClassroomWorkspacePage() {
           <TabsTrigger value="attendance"><ClipboardList className="h-4 w-4 mr-1.5" />Attendance</TabsTrigger>
           {can.can_view_students && <TabsTrigger value="students"><Users className="h-4 w-4 mr-1.5" />Students ({students.length})</TabsTrigger>}
           {canViewAssignments && <TabsTrigger value="assignments"><BookOpen className="h-4 w-4 mr-1.5" />Assignments</TabsTrigger>}
+          <TabsTrigger value="announcements"><Megaphone className="h-4 w-4 mr-1.5" />Announcements</TabsTrigger>
         </TabsList>
+        <TabsContent value="announcements">
+          <StaffAnnouncementsTab cohorts={cohorts} userId={user?.id} isLead={hasRole('owner', 'admin', 'manager')} />
+        </TabsContent>
 
         {/* CURRICULUM */}
         <TabsContent value="curriculum">

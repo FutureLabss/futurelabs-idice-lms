@@ -1,7 +1,7 @@
 // @ts-nocheck — pre-existing schema/typegen mismatch (LMS tables not in DB); unblocks build.
 import { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useMarkAttendance } from '@/hooks/useAttendance';
 import { uploadAssignmentImage, useStudentAssignments, useSubmissions } from '@/hooks/useAssignments';
@@ -26,6 +26,7 @@ import {
   CheckCircle2, Clock, AlertCircle, MapPin, ChevronDown, ChevronUp, LayoutList,
   Users, Video, ExternalLink, Send, ShieldCheck, Presentation,
 } from 'lucide-react';
+import { CohortAnnouncementsPanel } from '@/components/cohort/CohortAnnouncementsPanel';
 import { downloadICS } from '@/lib/ics';
 import { usePausedAccess } from '@/hooks/usePausedAccess';
 import { AccessPausedCard } from '@/components/payments/AccessPaused';
@@ -770,6 +771,7 @@ function PresentationsTab({ classroomId, cohortId }: { classroomId: string; coho
 
 export default function StudentClassroomPage() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const { data: paused } = usePausedAccess();
 
@@ -943,9 +945,10 @@ export default function StudentClassroomPage() {
         </div>
       </div>
 
-      <Tabs defaultValue="curriculum">
+      <Tabs defaultValue={searchParams.get('tab') || 'curriculum'}>
         <TabsList className="mb-6 flex-wrap h-auto gap-1">
           <TabsTrigger value="curriculum"><LayoutList className="h-4 w-4 mr-1.5" />Curriculum</TabsTrigger>
+          {cohortId && <TabsTrigger value="announcements"><Megaphone className="h-4 w-4 mr-1.5" />Announcements</TabsTrigger>}
           <TabsTrigger value="schedule"><Calendar className="h-4 w-4 mr-1.5" />Schedule</TabsTrigger>
           <TabsTrigger value="attendance"><ClipboardList className="h-4 w-4 mr-1.5" />Attendance</TabsTrigger>
           <TabsTrigger value="assignments"><BookOpen className="h-4 w-4 mr-1.5" />Assignments</TabsTrigger>
@@ -960,6 +963,12 @@ export default function StudentClassroomPage() {
             scopeId={cohortInfo?.scope_id}
           />
         </TabsContent>
+
+        {cohortId && (
+          <TabsContent value="announcements">
+            <CohortAnnouncementsPanel cohortId={cohortId} canPost={false} canManage={() => false} />
+          </TabsContent>
+        )}
 
         <TabsContent value="schedule">
           <ScheduleTabContent

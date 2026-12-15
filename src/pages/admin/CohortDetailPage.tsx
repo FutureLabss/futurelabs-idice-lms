@@ -30,6 +30,7 @@ import {
   Eye,
   GraduationCap,
   Loader2,
+  Megaphone,
   Pencil,
   Presentation,
   RefreshCw,
@@ -41,6 +42,7 @@ import {
   Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { CohortAnnouncementsPanel } from '@/components/cohort/CohortAnnouncementsPanel';
 import { CohortAnalyticsTab } from '@/components/cohort/CohortAnalyticsTab';
 import { PrimaryTutorSelect } from '@/components/cohort/PrimaryTutorSelect';
 import { formatMoney, hubLocale } from '@/lib/hubFormat';
@@ -707,6 +709,7 @@ export default function CohortDetailPage() {
           <TabsTrigger value="students"><GraduationCap className="h-4 w-4 mr-1.5" />Students ({members.length})</TabsTrigger>
           <TabsTrigger value="attendance"><ClipboardList className="h-4 w-4 mr-1.5" />Attendance ({attendanceSessions.length})</TabsTrigger>
           <TabsTrigger value="assignments"><ClipboardCheck className="h-4 w-4 mr-1.5" />Assignments ({assignments.length})</TabsTrigger>
+          <TabsTrigger value="announcements"><Megaphone className="h-4 w-4 mr-1.5" />Announcements</TabsTrigger>
           <TabsTrigger value="presentations"><Presentation className="h-4 w-4 mr-1.5" />Presentations ({presentations.length})</TabsTrigger>
           {cohort.classrooms && <TabsTrigger value="classroom"><School className="h-4 w-4 mr-1.5" />Classroom</TabsTrigger>}
           <TabsTrigger value="analytics"><BarChart2 className="h-4 w-4 mr-1.5" />Analytics</TabsTrigger>
@@ -779,6 +782,10 @@ export default function CohortDetailPage() {
             </div>
           </TabsContent>
         )}
+
+        <TabsContent value="announcements">
+          <CohortAnnouncementsPanel cohortId={id!} canPost={canAnnounce} canManage={() => canAnnounce} />
+        </TabsContent>
 
         <TabsContent value="analytics">
           <CohortAnalyticsTab cohortId={id!} />
