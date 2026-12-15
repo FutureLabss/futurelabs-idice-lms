@@ -4,7 +4,7 @@ import { OnboardingPanel } from '@/components/email/OnboardingPanel';
 
 const setEnabled = vi.fn().mockResolvedValue(undefined);
 const saveStep = vi.fn().mockResolvedValue(undefined);
-const sendTest = vi.fn().mockResolvedValue({ sent_to: 'admin@futurelabs.ng' });
+const sendTest = vi.fn().mockResolvedValue({ sent_to: 'admin@idice.example' });
 let enabled = false;
 
 vi.mock('@/hooks/useOnboarding', () => ({
@@ -13,7 +13,7 @@ vi.mock('@/hooks/useOnboarding', () => ({
       enabled,
       steps: [
         { id: 'w', delay_days: 0, subject: 'Welcome to {{hub}}', body: 'Hi {{first_name}}', active: true, from_name: null, reply_to: null },
-        { id: 'c', delay_days: 7, subject: 'How is it going?', body: 'Check-in', active: false, from_name: 'Ada Founder', reply_to: 'ada@futurelabs.ng' },
+        { id: 'c', delay_days: 7, subject: 'How is it going?', body: 'Check-in', active: false, from_name: 'Ada Founder', reply_to: 'ada@idice.example' },
       ],
       stepStats: { w: { sent: 12, failed: 1, skipped: 0, queued: 2 } },
       journeys: [
@@ -72,16 +72,16 @@ describe('OnboardingPanel', () => {
 
   it('sends a step under a person\'s name and checks the reply-to address', async () => {
     render(<OnboardingPanel />);
-    expect(screen.getByText('From Ada Founder · replies to ada@futurelabs.ng')).toBeInTheDocument();
+    expect(screen.getByText('From Ada Founder · replies to ada@idice.example')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Edit “Welcome to {{hub}}”' }));
     const dialog = screen.getByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText(/From name/), { target: { value: ' Ada Founder ' } });
     fireEvent.change(within(dialog).getByLabelText(/Replies go to/), { target: { value: 'not-an-email' } });
     expect(within(dialog).getByText('Enter a valid email address')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Save' })).toBeDisabled();
-    fireEvent.change(within(dialog).getByLabelText(/Replies go to/), { target: { value: 'ada@futurelabs.ng' } });
+    fireEvent.change(within(dialog).getByLabelText(/Replies go to/), { target: { value: 'ada@idice.example' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
-    expect(saveStep).toHaveBeenCalledWith(expect.objectContaining({ from_name: 'Ada Founder', reply_to: 'ada@futurelabs.ng' }));
+    expect(saveStep).toHaveBeenCalledWith(expect.objectContaining({ from_name: 'Ada Founder', reply_to: 'ada@idice.example' }));
   });
 
   it('new emails default to the day after the last one', () => {

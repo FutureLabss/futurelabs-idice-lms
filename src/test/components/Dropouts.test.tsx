@@ -68,7 +68,7 @@ describe('DropoutsPage', () => {
 describe('ReconnectPage', () => {
   beforeEach(() => vi.clearAllMocks());
   const choice = { first_name: 'Ada', program_name: 'Web Development', cohort_label: 'Cohort 3', next_cohort_label: 'Cohort 4',
-    next_cohort_start: '2026-11-15', hub_name: 'FutureLabs', status: 'open', outstanding: 50000 };
+    next_cohort_start: '2026-11-15', hub_name: 'idice', status: 'open', outstanding: 50000 };
   const renderAt = () => render(withClient(
     <MemoryRouter initialEntries={['/reconnect/tok']}><Routes><Route path="/reconnect/:token" element={<ReconnectPage />} /></Routes></MemoryRouter>,
   ));

@@ -32,21 +32,21 @@ describe('digest rendering', () => {
   });
 
   it('treats the body as plain text: escapes HTML, keeps paragraphs and line breaks, links URLs', () => {
-    const html = bodyToHtml('Hello <b>all</b>\nline two\n\nSee https://futurelabs.ng/apply.');
+    const html = bodyToHtml('Hello <b>all</b>\nline two\n\nSee https://idice.example/apply.');
     expect(html).toContain('Hello &lt;b&gt;all&lt;/b&gt;<br/>line two');
     expect(html.match(/<p /g)).toHaveLength(2);
-    expect(html).toContain('<a href="https://futurelabs.ng/apply"');
+    expect(html).toContain('<a href="https://idice.example/apply"');
     expect(html).toContain('apply</a>.');
   });
 
   it('renders subject, unsubscribe link and plain-text part', () => {
     const out = renderDigestEmail({
-      subject: 'This week for {{first_name}}', body: 'Body', name: 'Ada Obi', hubName: 'FutureLabs',
+      subject: 'This week for {{first_name}}', body: 'Body', name: 'Ada Obi', hubName: 'idice',
       unsubscribeUrl: 'https://x.supabase.co/functions/v1/email-unsubscribe?token=abc',
     });
     expect(out.subject).toBe('This week for Ada');
     expect(out.html).toContain('href="https://x.supabase.co/functions/v1/email-unsubscribe?token=abc"');
-    expect(out.html).toContain('FutureLabs weekly digest');
+    expect(out.html).toContain('idice weekly digest');
     expect(out.text).toContain('Unsubscribe: https://x.supabase.co');
   });
 
@@ -58,12 +58,12 @@ describe('digest rendering', () => {
 
   it('uses a custom footer for onboarding emails, escaped', () => {
     const out = renderDigestEmail({
-      subject: 'Welcome to {{hub}}', body: 'Hi', name: 'Ada', hubName: 'FutureLabs',
-      unsubscribeUrl: 'https://x/u', vars: { hub: 'FutureLabs' },
-      footer: "You're receiving this because you recently enrolled with <FutureLabs>.",
+      subject: 'Welcome to {{hub}}', body: 'Hi', name: 'Ada', hubName: 'idice',
+      unsubscribeUrl: 'https://x/u', vars: { hub: 'idice' },
+      footer: "You're receiving this because you recently enrolled with <idice>.",
     });
-    expect(out.subject).toBe('Welcome to FutureLabs');
-    expect(out.html).toContain('enrolled with &lt;FutureLabs&gt;.');
+    expect(out.subject).toBe('Welcome to idice');
+    expect(out.html).toContain('enrolled with &lt;idice&gt;.');
     expect(out.html).not.toContain('weekly digest');
   });
 });

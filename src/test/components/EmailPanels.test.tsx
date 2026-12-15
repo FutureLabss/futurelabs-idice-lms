@@ -39,8 +39,8 @@ vi.mock('@/hooks/useEmailContacts', () => ({
 }));
 
 const staff = [
-  { id: 's1', full_name: 'Ada Tutor', email: 'ada@futurelabs.ng', role_title: 'Tutor' },
-  { id: 's2', full_name: 'Bayo Admin', email: 'bayo@futurelabs.ng', role_title: null },
+  { id: 's1', full_name: 'Ada Tutor', email: 'ada@idice.example', role_title: 'Tutor' },
+  { id: 's2', full_name: 'Bayo Admin', email: 'bayo@idice.example', role_title: null },
   { id: 's3', full_name: 'No Email', email: null, role_title: null },
 ];
 

@@ -6,7 +6,7 @@ const BASE_EVENT = {
   date: '2026-09-15',
   startTime: '09:00',
   endTime: '11:00',
-  hubSlug: 'futurelabs',
+  hubSlug: 'idice',
 };
 
 function parseLines(content: string) {
@@ -47,7 +47,7 @@ describe('buildICSContent', () => {
     const lines = parseLines(buildICSContent(BASE_EVENT));
     const uidLine = lines.find(l => l.startsWith('UID:'));
     expect(uidLine).toBeDefined();
-    expect(uidLine).toContain('@futurelabs-lms');
+    expect(uidLine).toContain('@idice-lms');
   });
 
   it('includes a DTSTAMP line', () => {

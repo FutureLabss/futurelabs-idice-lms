@@ -8,7 +8,7 @@ const clearCookies = () => {
   }
 };
 
-describe('cookieStorage (auth session shared across hub hosts)', () => {
+describe('cookieStorage (chunked auth session cookies)', () => {
   beforeEach(clearCookies);
 
   it('round-trips a value', () => {

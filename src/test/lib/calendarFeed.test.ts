@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildCalendarFeed, tokenFromUrl, type FeedEvent } from '../../../supabase/functions/calendar-feed/feed';
 
 const CLASS: FeedEvent = {
-  uid: 'schedule-1@futurelabs',
+  uid: 'schedule-1@idice',
   kind: 'class',
   title: 'HTML, CSS; and you · Nov 2026',
   description: 'Web Dev Room — Nov 2026\nJoin online: https://meet.example/abc',
@@ -21,16 +21,16 @@ describe('buildCalendarFeed', () => {
   const now = new Date('2026-10-22T12:00:00Z');
 
   it('wraps events in a named, refreshing calendar', () => {
-    const out = lines(buildCalendarFeed([CLASS], 'FutureLabs Classes', now));
+    const out = lines(buildCalendarFeed([CLASS], 'idice Classes', now));
     expect(out[0]).toBe('BEGIN:VCALENDAR');
-    expect(out).toContain('X-WR-CALNAME:FutureLabs Classes');
+    expect(out).toContain('X-WR-CALNAME:idice Classes');
     expect(out).toContain('REFRESH-INTERVAL;VALUE=DURATION:PT1H');
     expect(out.filter(l => l === 'BEGIN:VEVENT')).toHaveLength(1);
     expect(out.at(-2)).toBe('END:VCALENDAR');
   });
 
   it('keeps a stable UID so calendar apps update events instead of duplicating them', () => {
-    expect(lines(buildCalendarFeed([CLASS], 'x', now))).toContain('UID:schedule-1@futurelabs');
+    expect(lines(buildCalendarFeed([CLASS], 'x', now))).toContain('UID:schedule-1@idice');
   });
 
   it('writes timed events in UTC', () => {

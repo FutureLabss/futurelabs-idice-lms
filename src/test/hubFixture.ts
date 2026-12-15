@@ -5,7 +5,7 @@ import type { HubRole, HubSettings } from '@/hubs/HubProvider';
 
 export const testHubSettings = {
   hub_id: '00000000-0000-0000-0000-0000000000aa',
-  branding: { name: 'FutureLabs' },
+  branding: { name: 'idice' },
   currency: 'NGN', locale: 'en-NG', time_zone: 'Africa/Lagos',
   payment_bank: null, paystack_public_key: null, email_from: null,
   certificate_template: {}, invoice_prefix: 'INV-',
@@ -14,7 +14,7 @@ export const testHubSettings = {
 } as HubSettings;
 
 export const testHub = {
-  hub: { id: testHubSettings.hub_id, slug: 'futurelabs', name: 'FutureLabs', status: 'active' as const },
+  hub: { id: testHubSettings.hub_id, slug: 'idice', name: 'idice', status: 'active' as const },
   roles: ['admin'] as HubRole[],
 };
 

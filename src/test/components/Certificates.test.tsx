@@ -73,21 +73,21 @@ describe('CertificateAction', () => {
 describe('CertificateView', () => {
   const cert = {
     code: 'AB12C-9F00D', student_name: 'Ada Obi', program_name: 'Web Development', cohort_label: 'Cohort 3',
-    completed_on: '2026-10-25', issued_at: '2026-10-28T09:00:00Z', issued_by_name: null, hub_name: 'FutureLabs',
+    completed_on: '2026-10-25', issued_at: '2026-10-28T09:00:00Z', issued_by_name: null, hub_name: 'idice',
     hub_logo_url: null, revoked: false, revoked_at: null,
-    signatory_name: 'Ada Okafor', signatory_title: 'Founder FutureLabs', signature_url: null, accent_color: '#F57F20',
+    signatory_name: 'Ada Okafor', signatory_title: 'Director', signature_url: null, accent_color: '#F57F20',
   };
 
 
   it('prints the name, programme, date and verification code', () => {
-    render(<CertificateView cert={cert} verifyUrl="https://admin.futurelabs.ng/certificate/AB12C-9F00D" />);
+    render(<CertificateView cert={cert} verifyUrl="https://admin.idice.example/certificate/AB12C-9F00D" />);
     expect(screen.getByText('Ada Obi')).toBeInTheDocument();
     expect(screen.getByText('Web Development')).toBeInTheDocument();
     expect(screen.getByText('25/10/2026')).toBeInTheDocument();
     expect(screen.getByText('Verified Certificate of Completion')).toBeInTheDocument();
     expect(screen.getByText('Ada Okafor')).toBeInTheDocument();
-    expect(screen.getByText('FutureLabs has confirmed the participation of the individual in the program')).toBeInTheDocument();
-    expect(screen.getByText('Certificate ID AB12C-9F00D · Verify at admin.futurelabs.ng/certificate/AB12C-9F00D')).toBeInTheDocument();
+    expect(screen.getByText('idice has confirmed the participation of the individual in the program')).toBeInTheDocument();
+    expect(screen.getByText('Certificate ID AB12C-9F00D · Verify at admin.idice.example/certificate/AB12C-9F00D')).toBeInTheDocument();
     expect(screen.queryByText('Revoked')).not.toBeInTheDocument();
   });
 
