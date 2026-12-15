@@ -43,6 +43,7 @@ import {
   Radio, Clock, RefreshCw, Bell, Presentation,
 } from 'lucide-react';
 import { hubLocale } from '@/lib/hubFormat';
+import { SessionTrackFields } from '@/components/cohort/SessionTrackFields';
 
 const COHORT_STATUSES = ['upcoming', 'active', 'completed', 'archived'] as const;
 const STATUS_COLOURS: Record<string, string> = {
@@ -98,6 +99,8 @@ function CohortModal({ classroomId, programId, existing, onClose, onSaved, onNee
     scope_type: (existing?.scope_type || '') as '' | 'curriculum' | 'track' | 'module',
     scope_id: existing?.scope_id || '',
     primary_tutor_id: existing?.primary_tutor_id || '',
+    session_id: (existing?.session_id ?? null) as string | null,
+    track_level: (existing?.track_level ?? null) as string | null,
   });
   const [scheduleOpts, setScheduleOpts] = useState({ enabled: false, days: [] as string[], start_time: '09:00', end_time: '11:00', instructor_id: '' });
   const [saving, setSaving] = useState(false);
@@ -167,13 +170,14 @@ function CohortModal({ classroomId, programId, existing, onClose, onSaved, onNee
           </SelectContent>
         </Select>
       </div>
+      <SessionTrackFields idPrefix="classroom-cohort" value={{ session_id: form.session_id, track_level: form.track_level }} onChange={v => setForm({ ...form, ...v })} />
       <div>
         <Label>Scope</Label>
         <Select value={form.scope_type} onValueChange={v => setForm({ ...form, scope_type: v as any, scope_id: '' })}>
           <SelectTrigger className="mt-1.5"><SelectValue placeholder="Entire classroom (no scope)" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="curriculum">Curriculum</SelectItem>
-            <SelectItem value="track">Track</SelectItem>
+            <SelectItem value="track">Curriculum track</SelectItem>
             <SelectItem value="module">Module</SelectItem>
           </SelectContent>
         </Select>

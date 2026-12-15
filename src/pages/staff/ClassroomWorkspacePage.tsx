@@ -36,6 +36,7 @@ import {
   UserPlus, UserMinus, UserCheck, Trash2, Bell,
 } from 'lucide-react';
 import { CohortAnnouncementsPanel } from '@/components/cohort/CohortAnnouncementsPanel';
+import { SessionTrackFields } from '@/components/cohort/SessionTrackFields';
 import { downloadICS } from '@/lib/ics';
 import { StudentRiskPanel } from '@/components/classroom/StudentRiskPanel';
 import { useCertificates } from '@/hooks/useCertificates';
@@ -341,7 +342,7 @@ export default function ClassroomWorkspacePage() {
   // Cohort state
   const [cohortOpen, setCohortOpen] = useState(false);
   const [cohortEditModal, setCohortEditModal] = useState<{ open: boolean; cohort?: any }>({ open: false });
-  const [cohortForm, setCohortForm] = useState({ cohort_label: '', start_date: '', end_date: '', status: 'upcoming', scope_type: '' as '' | 'curriculum' | 'track' | 'module', scope_id: '', primary_tutor_id: '' });
+  const [cohortForm, setCohortForm] = useState({ cohort_label: '', start_date: '', end_date: '', status: 'upcoming', scope_type: '' as '' | 'curriculum' | 'track' | 'module', scope_id: '', primary_tutor_id: '', session_id: null as string | null, track_level: null as string | null });
   const [scheduleOpts, setScheduleOpts] = useState({ enabled: false, days: [] as string[], start_time: '09:00', end_time: '11:00', instructor_id: '' });
   const [savingCohort, setSavingCohort] = useState(false);
 
@@ -606,7 +607,7 @@ export default function ClassroomWorkspacePage() {
         });
       }
       setCohortOpen(false);
-      setCohortForm({ cohort_label: '', start_date: '', end_date: '', status: 'upcoming', scope_type: '', scope_id: '', primary_tutor_id: '' });
+      setCohortForm({ cohort_label: '', start_date: '', end_date: '', status: 'upcoming', scope_type: '', scope_id: '', primary_tutor_id: '', session_id: null, track_level: null });
       setScheduleOpts({ enabled: false, days: [], start_time: '09:00', end_time: '11:00', instructor_id: '' });
     } catch (e: any) {
       toast.error(e.message);
@@ -836,13 +837,14 @@ export default function ClassroomWorkspacePage() {
                         </SelectContent>
                       </Select>
                     </div>
+                    <SessionTrackFields idPrefix="ws-cohort" value={{ session_id: cohortForm.session_id, track_level: cohortForm.track_level }} onChange={v => setCohortForm({ ...cohortForm, ...v })} />
                     <div>
                       <Label>Scope Type</Label>
                       <Select value={cohortForm.scope_type} onValueChange={v => setCohortForm({ ...cohortForm, scope_type: v as any, scope_id: '' })}>
                         <SelectTrigger className="mt-1.5"><SelectValue placeholder="Entire classroom (no scope)" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="curriculum">Curriculum</SelectItem>
-                          <SelectItem value="track">Track</SelectItem>
+                          <SelectItem value="track">Curriculum track</SelectItem>
                           <SelectItem value="module">Module</SelectItem>
                         </SelectContent>
                       </Select>
@@ -949,7 +951,7 @@ export default function ClassroomWorkspacePage() {
                           <Dialog
                             open={cohortEditModal.open && cohortEditModal.cohort?.id === c.id}
                             onOpenChange={o => {
-                              if (o) { setCohortForm({ cohort_label: c.cohort_label, start_date: c.start_date || '', end_date: c.end_date || '', status: c.status, scope_type: c.scope_type || '', scope_id: c.scope_id || '', primary_tutor_id: c.primary_tutor_id || '' }); }
+                              if (o) { setCohortForm({ cohort_label: c.cohort_label, start_date: c.start_date || '', end_date: c.end_date || '', status: c.status, scope_type: c.scope_type || '', scope_id: c.scope_id || '', primary_tutor_id: c.primary_tutor_id || '', session_id: c.session_id ?? null, track_level: c.track_level ?? null }); }
                               setCohortEditModal(o ? { open: true, cohort: c } : { open: false });
                             }}
                           >
@@ -974,13 +976,14 @@ export default function ClassroomWorkspacePage() {
                                     </SelectContent>
                                   </Select>
                                 </div>
+                                <SessionTrackFields idPrefix="ws-cohort" value={{ session_id: cohortForm.session_id, track_level: cohortForm.track_level }} onChange={v => setCohortForm({ ...cohortForm, ...v })} />
                                 <div>
                                   <Label>Scope Type</Label>
                                   <Select value={cohortForm.scope_type} onValueChange={v => setCohortForm({ ...cohortForm, scope_type: v as any, scope_id: '' })}>
                                     <SelectTrigger className="mt-1.5"><SelectValue placeholder="Entire classroom (no scope)" /></SelectTrigger>
                                     <SelectContent>
                                       <SelectItem value="curriculum">Curriculum</SelectItem>
-                                      <SelectItem value="track">Track</SelectItem>
+                                      <SelectItem value="track">Curriculum track</SelectItem>
                                       <SelectItem value="module">Module</SelectItem>
                                     </SelectContent>
                                   </Select>

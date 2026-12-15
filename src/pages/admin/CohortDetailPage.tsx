@@ -42,6 +42,8 @@ import {
   Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { SessionTrackFields } from '@/components/cohort/SessionTrackFields';
+import { TRACK_LEVELS } from '@/hooks/useProgramSessions';
 import { CohortAnnouncementsPanel } from '@/components/cohort/CohortAnnouncementsPanel';
 import { CohortAnalyticsTab } from '@/components/cohort/CohortAnalyticsTab';
 import { PrimaryTutorSelect } from '@/components/cohort/PrimaryTutorSelect';
@@ -196,6 +198,8 @@ function CohortEditForm({ cohort, onSaved }: { cohort: any; onSaved: () => void 
     status: cohort.status || 'upcoming',
     capacity: cohort.capacity?.toString() || '',
     primary_tutor_id: cohort.primary_tutor_id || '',
+    session_id: (cohort.session_id ?? null) as string | null,
+    track_level: (cohort.track_level ?? null) as string | null,
   });
   const [saving, setSaving] = useState(false);
 
@@ -210,6 +214,8 @@ function CohortEditForm({ cohort, onSaved }: { cohort: any; onSaved: () => void 
       end_date: form.end_date || null,
       status: form.status,
       capacity: form.capacity ? Number(form.capacity) : null,
+      session_id: form.session_id,
+      track_level: form.track_level,
     }).eq('id', cohort.id);
     setSaving(false);
     if (error) { toast.error(error.message); return; }
@@ -235,6 +241,7 @@ function CohortEditForm({ cohort, onSaved }: { cohort: any; onSaved: () => void 
         </div>
         <div><Label>Capacity</Label><Input type="number" min="1" value={form.capacity} onChange={e => setForm({ ...form, capacity: e.target.value })} className="mt-1.5" placeholder="Optional" /></div>
       </div>
+      <SessionTrackFields idPrefix="edit-cohort" value={{ session_id: form.session_id, track_level: form.track_level }} onChange={v => setForm({ ...form, ...v })} />
       <Button onClick={save} disabled={saving} className="w-full">{saving ? 'Saving...' : 'Save Changes'}</Button>
     </div>
   );
@@ -401,7 +408,7 @@ export default function CohortDetailPage() {
       // id so they don't need the cohort row first, and the schedules lookup
       // embeds its lessons join instead of a fourth round trip
       const [cRes, mRes, sessionsRes, assignmentsRes] = await Promise.all([
-        supabase.from('cohorts').select('*, programs(program_name), classrooms(id, name, location)').eq('id', id!).single(),
+        supabase.from('cohorts').select('*, programs(program_name), program_sessions(name), classrooms(id, name, location)').eq('id', id!).single(),
         supabase.from('cohort_students').select('id, student_id, enrollment_id, auto_graduation_status, graduation_override, graduation_override_reason, final_graduation_status, enrollments(enrollment_status, total_amount, amount_paid, outstanding_balance)').eq('cohort_id', id!),
         supabase.from('attendance_sessions').select('id, code, status, created_at, lesson_id, schedule_id').eq('cohort_id', id!).order('created_at', { ascending: false }),
         supabase.from('assignments').select('id, title, unit_id, lesson_id, due_date, status, cohort_id, classroom_id, created_at').eq('cohort_id', id!).order('created_at', { ascending: false }),
@@ -634,7 +641,7 @@ export default function CohortDetailPage() {
     <div>
       <PageHeader
         title={cohort.cohort_label}
-        description={cohort.programs?.program_name || 'No program'}
+        description={[cohort.programs?.program_name || 'No program', cohort.program_sessions?.name, TRACK_LEVELS[cohort.track_level ?? '']].filter(Boolean).join(' · ')}
         actions={
           <div className="flex items-center gap-2">
             <Button variant="ghost" onClick={() => navigate(cohort.classrooms?.id ? `/admin/classrooms/${cohort.classrooms.id}` : '/admin/cohorts')}>

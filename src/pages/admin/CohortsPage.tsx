@@ -18,6 +18,8 @@ import { useStaffOptions } from '@/hooks/useStaffOptions';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { hubLocale } from '@/lib/hubFormat';
+import { SessionTrackFields } from '@/components/cohort/SessionTrackFields';
+import { TRACK_LEVELS } from '@/hooks/useProgramSessions';
 
 const STATUS_COLOURS: Record<string, string> = {
   upcoming: 'bg-blue-500/15 text-blue-600 border-blue-500/30',
@@ -35,6 +37,8 @@ function derivedStatus(cohort: any): string | null {
   return null;
 }
 
+const EMPTY_FORM = { cohort_label: '', program_id: '', start_date: '', end_date: '', scope_type: '', primary_tutor_id: '', session_id: null as string | null, track_level: null as string | null };
+
 export default function CohortsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -42,14 +46,14 @@ export default function CohortsPage() {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [setupCohort, setSetupCohort] = useState<ScheduleSetupCohort | null>(null);
-  const [form, setForm] = useState({ cohort_label: '', program_id: '', start_date: '', end_date: '', scope_type: '', primary_tutor_id: '' });
+  const [form, setForm] = useState({ ...EMPTY_FORM });
 
   const { data: cohorts = [], isLoading: loading } = useQuery({
     queryKey: ['cohorts'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('cohorts')
-        .select('*, programs(program_name), cohort_students(count)')
+        .select('*, programs(program_name), program_sessions(name), cohort_students(count)')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data || [];
@@ -78,13 +82,15 @@ export default function CohortsPage() {
       end_date: form.end_date || null,
       scope_type: form.scope_type || null,
       primary_tutor_id: form.primary_tutor_id,
+      session_id: form.session_id,
+      track_level: form.track_level,
     }).select('id, cohort_label, start_date, end_date, classroom_id, program_id, primary_tutor_id').single();
     setSaving(false);
     if (error) { toast.error(error.message || 'Failed to create cohort'); return; }
     toast.success('Cohort created');
     setSetupCohort(created);
     setOpen(false);
-    setForm({ cohort_label: '', program_id: '', start_date: '', end_date: '', scope_type: '', primary_tutor_id: '' });
+    setForm({ ...EMPTY_FORM });
     queryClient.invalidateQueries({ queryKey: ['cohorts'] });
   };
 
@@ -94,6 +100,8 @@ export default function CohortsPage() {
       render: (r: any) => <span className="font-medium">{r.cohort_label}</span>,
     },
     { key: 'program', header: 'Program', render: (r: any) => r.programs?.program_name || '—' },
+    { key: 'session', header: 'Session', render: (r: { program_sessions?: { name: string } | null }) => r.program_sessions?.name || <span className="text-muted-foreground text-xs">—</span> },
+    { key: 'track_level', header: 'Track', render: (r: { track_level?: string | null }) => TRACK_LEVELS[r.track_level ?? ''] || <span className="text-muted-foreground text-xs">—</span> },
     {
       key: 'tutor', header: 'Primary tutor',
       render: (r: { primary_tutor_id?: string | null }) => staffOptions.find(s => s.id === r.primary_tutor_id)?.full_name
@@ -149,13 +157,14 @@ export default function CohortsPage() {
                   <div><Label>Start Date</Label><Input type="date" value={form.start_date} onChange={e => setForm({ ...form, start_date: e.target.value })} className="mt-1.5" /></div>
                   <div><Label>End Date</Label><Input type="date" value={form.end_date} onChange={e => setForm({ ...form, end_date: e.target.value })} className="mt-1.5" /></div>
                 </div>
+                <SessionTrackFields value={{ session_id: form.session_id, track_level: form.track_level }} onChange={v => setForm({ ...form, ...v })} />
                 <div>
                   <Label>Scope Type</Label>
                   <Select value={form.scope_type} onValueChange={v => setForm({ ...form, scope_type: v })}>
                     <SelectTrigger className="mt-1.5"><SelectValue placeholder="Entire classroom (no scope)" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="curriculum">Curriculum</SelectItem>
-                      <SelectItem value="track">Track</SelectItem>
+                      <SelectItem value="track">Curriculum track</SelectItem>
                       <SelectItem value="module">Module</SelectItem>
                     </SelectContent>
                   </Select>

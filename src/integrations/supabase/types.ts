@@ -607,13 +607,13 @@ isOneToOne: false
                   ]
                 },"cohorts": {
                   Row: {
-                    "capacity": number | null,"classroom_id": string | null,"cohort_label": string,"created_at": string,"end_date": string | null,"hub_id": string,"id": string,"primary_tutor_id": string | null,"program_id": string,"scope_id": string | null,"scope_type": string | null,"start_date": string | null,"status": string,"updated_at": string
+                    "session_id": string | null,"track_level": string | null,"capacity": number | null,"classroom_id": string | null,"cohort_label": string,"created_at": string,"end_date": string | null,"hub_id": string,"id": string,"primary_tutor_id": string | null,"program_id": string,"scope_id": string | null,"scope_type": string | null,"start_date": string | null,"status": string,"updated_at": string
                   }
                   Insert: {
-                    "capacity"?: number | null,"classroom_id"?: string | null,"cohort_label": string,"created_at"?: string,"end_date"?: string | null,"hub_id": string,"id"?: string,"primary_tutor_id"?: string | null,"program_id": string,"scope_id"?: string | null,"scope_type"?: string | null,"start_date"?: string | null,"status"?: string,"updated_at"?: string
+                    "session_id"?: string | null,"track_level"?: string | null,"capacity"?: number | null,"classroom_id"?: string | null,"cohort_label": string,"created_at"?: string,"end_date"?: string | null,"hub_id": string,"id"?: string,"primary_tutor_id"?: string | null,"program_id": string,"scope_id"?: string | null,"scope_type"?: string | null,"start_date"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "capacity"?: number | null,"classroom_id"?: string | null,"cohort_label"?: string,"created_at"?: string,"end_date"?: string | null,"hub_id"?: string,"id"?: string,"primary_tutor_id"?: string | null,"program_id"?: string,"scope_id"?: string | null,"scope_type"?: string | null,"start_date"?: string | null,"status"?: string,"updated_at"?: string
+                    "session_id"?: string | null,"track_level"?: string | null,"capacity"?: number | null,"classroom_id"?: string | null,"cohort_label"?: string,"created_at"?: string,"end_date"?: string | null,"hub_id"?: string,"id"?: string,"primary_tutor_id"?: string | null,"program_id"?: string,"scope_id"?: string | null,"scope_type"?: string | null,"start_date"?: string | null,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2078,6 +2078,17 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"program_sessions": {
+                  Row: {
+                    "attrition_buffer_pct": number,"created_at": string,"end_date": string | null,"enrolment_target": number | null,"hub_id": string,"id": string,"name": string,"start_date": string | null,"updated_at": string
+                  }
+                  Insert: {
+                    "attrition_buffer_pct"?: number,"created_at"?: string,"end_date"?: string | null,"enrolment_target"?: number | null,"hub_id"?: string,"id"?: string,"name": string,"start_date"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "attrition_buffer_pct"?: number,"created_at"?: string,"end_date"?: string | null,"enrolment_target"?: number | null,"hub_id"?: string,"id"?: string,"name"?: string,"start_date"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: []
                 },"programs": {
                   Row: {
                     "active": boolean,"created_at": string,"description": string | null,"hub_id": string,"id": string,"program_name": string,"updated_at": string

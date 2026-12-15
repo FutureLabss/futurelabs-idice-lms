@@ -16,6 +16,7 @@ const SetPasswordPage = lazy(() => import('@/pages/auth/SetPasswordPage'));
 const ReconnectPage = lazy(() => import('@/pages/public/ReconnectPage'));
 const CertificatePage = lazy(() => import('@/pages/public/CertificatePage'));
 const EnrollPage = lazy(() => import('@/pages/public/EnrollPage'));
+const SessionsPage = lazy(() => import('@/pages/admin/SessionsPage'));
 const PrivacyPage = lazy(() => import('@/pages/public/PrivacyPage'));
 const ReportConcernPage = lazy(() => import('@/pages/shared/ReportConcernPage'));
 const SafeguardingCasesPage = lazy(() => import('@/pages/shared/SafeguardingCasesPage'));
@@ -238,6 +239,7 @@ function HubAppRoutes() {
               <Route path="/admin/cohorts/:id" element={<CohortDetailPage />} />
               <Route path="/admin/certificates" element={<CertificatesPage />} />
               <Route path="/admin/dropouts" element={<DropoutsPage />} />
+              <Route path="/admin/sessions" element={<SessionsPage />} />
               <Route path="/admin/staff-invitations" element={<StaffInvitationsAdminPage />} />
             </Route>
 
