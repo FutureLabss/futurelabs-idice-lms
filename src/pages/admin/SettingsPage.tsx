@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { PRIVACY_NOTICE_STARTER, usePrivacyNotice, usePublishPrivacyNotice } from '@/hooks/usePrivacyNotice';
 import { useHubFormat } from '@/lib/hubFormat';
+import { useSafeguardingLeads } from '@/hooks/useSafeguarding';
 
 const SECRET_LABELS: Record<string, string> = {
   paystack_secret_key: 'Paystack secret key',
@@ -136,6 +137,7 @@ export default function SettingsPage() {
           <TabsTrigger value="reminders">Reminders</TabsTrigger>
           <TabsTrigger value="certificate">Certificate</TabsTrigger>
           <TabsTrigger value="privacy">Privacy</TabsTrigger>
+          <TabsTrigger value="safeguarding">Safeguarding</TabsTrigger>
           <TabsTrigger value="secrets">Secrets</TabsTrigger>
         </TabsList>
         <TabsContent value="brand" className="grid gap-4 pt-4 sm:grid-cols-2">
@@ -176,6 +178,9 @@ export default function SettingsPage() {
         </TabsContent>
         <TabsContent value="privacy" className="pt-4">
           <PrivacyNoticeEditor />
+        </TabsContent>
+        <TabsContent value="safeguarding" className="pt-4">
+          <SafeguardingLeads />
         </TabsContent>
         <TabsContent value="secrets" className="pt-4">
           <HubSecrets />
@@ -233,6 +238,40 @@ function PrivacyNoticeEditor() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  );
+}
+
+// Leads (and the owner) are the only people who can read safeguarding concerns.
+function SafeguardingLeads() {
+  const { data: people, loading, setLead } = useSafeguardingLeads(true);
+  if (loading) return <Loader2 className="h-5 w-5 animate-spin text-primary" />;
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">
+        Safeguarding leads are told about every concern reported and are the only people, with you, who can read
+        them. Choose people trained to handle them; admins don't see concerns unless they are leads.
+      </p>
+      <ul className="divide-y rounded-md border">
+        {people.map((p) => (
+          <li key={p.user_id} className="flex items-center justify-between gap-3 p-3">
+            <div className="min-w-0">
+              <p className="truncate font-medium">{p.full_name || p.email}</p>
+              <p className="truncate text-xs text-muted-foreground">{p.email} · {p.role}</p>
+            </div>
+            {p.role === 'owner' ? (
+              <Badge variant="outline">Always a lead</Badge>
+            ) : (
+              <Switch
+                aria-label={`Safeguarding lead: ${p.full_name || p.email}`}
+                checked={p.is_lead}
+                disabled={setLead.isPending}
+                onCheckedChange={(v) => setLead.mutate({ userId: p.user_id, isLead: v })}
+              />
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

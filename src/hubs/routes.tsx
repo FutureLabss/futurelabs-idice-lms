@@ -17,6 +17,8 @@ const ReconnectPage = lazy(() => import('@/pages/public/ReconnectPage'));
 const CertificatePage = lazy(() => import('@/pages/public/CertificatePage'));
 const EnrollPage = lazy(() => import('@/pages/public/EnrollPage'));
 const PrivacyPage = lazy(() => import('@/pages/public/PrivacyPage'));
+const ReportConcernPage = lazy(() => import('@/pages/shared/ReportConcernPage'));
+const SafeguardingCasesPage = lazy(() => import('@/pages/shared/SafeguardingCasesPage'));
 const StudentSignupPage = lazy(() => import('@/pages/public/StudentSignupPage'));
 const AcceptInvitationPage = lazy(() => import('@/pages/public/AcceptInvitationPage'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
@@ -177,7 +179,7 @@ function PrefetchChunks() {
 
 // Signed-out visitors are sent to sign in only for paths the app has; anything
 // else is a plain 404 rather than a login prompt.
-const APP_SECTIONS = ['/admin', '/staff', '/student', '/org', '/profile', '/notifications'];
+const APP_SECTIONS = ['/admin', '/staff', '/student', '/org', '/profile', '/notifications', '/safeguarding'];
 
 function HubApp() {
   const { user, loading } = useAuth();
@@ -246,6 +248,10 @@ function HubAppRoutes() {
             <Route path="/staff/assignments/:id" element={<AssignmentDetailPage />} />
             <Route path="/staff/presentations/:id" element={<PresentationDetailPage />} />
             <Route path="/staff/invitations" element={<StaffInvitationsPage />} />
+
+            {/* Everyone signed in: report a concern; leads work the cases */}
+            <Route path="/safeguarding" element={<ReportConcernPage />} />
+            <Route path="/safeguarding/cases" element={<SafeguardingCasesPage />} />
 
             {/* Student */}
             <Route path="/student" element={<StudentDashboard />} />

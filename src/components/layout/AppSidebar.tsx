@@ -28,6 +28,8 @@ import {
   School,
   BookOpen,
   Settings,
+  ShieldAlert,
+  LifeBuoy,
   Contact,
   Megaphone,
   CalendarClock,
@@ -40,6 +42,7 @@ import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { NotificationBell } from './NotificationBell';
 import { AppLogo } from '@/components/shared/AppLogo';
+import { useIsSafeguardingLead } from '@/hooks/useSafeguarding';
 import { useQuery } from '@tanstack/react-query';
 
 
@@ -113,6 +116,7 @@ export function AppSidebar({ variant = 'desktop', onNavigate }: AppSidebarProps)
   const isOrganization = hasRole('sponsor');
   const isStaff = hasRole('staff') && !isAdmin;
   const brandName = settings.branding?.name || hub.name;
+  const { data: isLead } = useIsSafeguardingLead();
   const { data: canViewActivity = false } = useQuery({
     queryKey: ['can-view-activity-report', hub.id, user?.id],
     queryFn: async () => {
@@ -165,7 +169,7 @@ export function AppSidebar({ variant = 'desktop', onNavigate }: AppSidebarProps)
           <NavLink
             key={item.to}
             to={item.to}
-            end={item.to === '/admin' || item.to === '/student' || item.to === '/org'}
+            end={item.to === '/admin' || item.to === '/student' || item.to === '/org' || item.to === '/safeguarding'}
             onClick={() => onNavigate?.()}
             className={({ isActive }) =>
               cn(
