@@ -29,6 +29,10 @@ insert into hub_settings (hub_id, currency, locale, time_zone, branding, certifi
   (:hub_a, 'NGN', 'en-NG', 'Africa/Lagos', '{"name": "Hub A Academy", "primary_color": "#123456"}',
    '{"signatory_name": "A. Founder", "signatory_title": "Founder", "logo_path": "aaaaaaaa-0000-0000-0000-000000000001/branding/logo.svg"}'),
   (:hub_b, 'GHS', 'en-GH', 'Africa/Accra', '{}', '{}');
+-- The completion rule (20261211000002) is tested in 26_certificate_eligibility.sql;
+-- this file is about fees, roles and approvals, so the rule is off here.
+update hub_settings set certificate_min_attendance_pct = null,
+  certificate_requires_all_assignments = false, certificate_requires_capstone = false;
 insert into auth.users (id, email, aud, role)
 select u, u::text || '@test.local', 'authenticated', 'authenticated'
 from unnest(array[:owner, :admin, :manager, :tutor, :other, :student]::uuid[]) u;

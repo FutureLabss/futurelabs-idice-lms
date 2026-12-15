@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { untypedRpc } from '@/lib/untypedRpc';
+import type { CertificateEligibility } from '@/components/certificates/EligibilityChecklist';
 
 export interface CertificateState {
   enrollment_id: string;
@@ -16,6 +17,8 @@ export interface CertificateState {
   can_request: boolean;
   can_approve: boolean;
   is_ceo: boolean;
+  /** null once a certificate is issued */
+  eligibility: CertificateEligibility | null;
 }
 
 // Certificate state for a list of enrollments. Tutors, training managers and hub

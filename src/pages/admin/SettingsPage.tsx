@@ -59,6 +59,10 @@ export default function SettingsPage() {
     signature_path: settings.certificate_template?.signature_path ?? '',
     certificate_logo_path: settings.certificate_template?.logo_path ?? '',
     bank_reconciliation_enabled: settings.bank_reconciliation_enabled,
+    certificate_min_attendance_pct: settings.certificate_min_attendance_pct == null ? '' : String(settings.certificate_min_attendance_pct),
+    certificate_requires_all_assignments: settings.certificate_requires_all_assignments,
+    certificate_requires_capstone: settings.certificate_requires_capstone,
+    certificate_requires_competencies: settings.certificate_requires_competencies ?? false,
   }));
   const [saving, setSaving] = useState(false);
   const set = (k: keyof typeof f, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
@@ -76,6 +80,10 @@ export default function SettingsPage() {
     if (steps.some((n) => !Number.isInteger(n) || n <= 0)) return toast.error('Reminder days must be whole numbers, e.g. 3, 7, 14');
     const dropout = Number(f.dropout_days);
     if (!Number.isInteger(dropout) || dropout <= 0) return toast.error('Dropout days must be a whole number above 0');
+    const minAttendance = f.certificate_min_attendance_pct.trim();
+    if (minAttendance && !(Number.isInteger(Number(minAttendance)) && Number(minAttendance) >= 0 && Number(minAttendance) <= 100)) {
+      return toast.error('Minimum attendance must be a whole number from 0 to 100, or blank for none');
+    }
     const repeat = f.escalation_repeat_days.trim();
     if (repeat && (!Number.isInteger(Number(repeat)) || Number(repeat) <= 0)) return toast.error('Repeat days must be a whole number above 0');
 
@@ -102,6 +110,10 @@ export default function SettingsPage() {
           signature_path: f.signature_path, logo_path: f.certificate_logo_path,
         }),
         bank_reconciliation_enabled: f.bank_reconciliation_enabled,
+        certificate_min_attendance_pct: minAttendance ? Number(minAttendance) : null,
+        certificate_requires_all_assignments: f.certificate_requires_all_assignments,
+        certificate_requires_capstone: f.certificate_requires_capstone,
+        certificate_requires_competencies: f.certificate_requires_competencies,
       },
     });
     setSaving(false);
@@ -175,6 +187,41 @@ export default function SettingsPage() {
           {field('signatory_title', 'Signatory title')}
           {field('signature_path', 'Signature image', `${hub.id}/signature.png`)}
           {field('certificate_logo_path', 'Certificate logo', `${hub.id}/logo.svg`)}
+          <div className="sm:col-span-2 mt-2">
+            <p className="text-sm font-medium">Completion criteria</p>
+            <p className="text-xs text-muted-foreground">
+              A certificate is issued only when a learner meets these. The owner can still issue one with a recorded reason.
+            </p>
+          </div>
+          {field('certificate_min_attendance_pct', 'Minimum attendance % (blank for none)', '70')}
+          <div className="flex items-center justify-between rounded-md border border-border p-3 sm:col-span-2">
+            <div>
+              <p className="text-sm font-medium">All assignments submitted</p>
+              <p className="text-xs text-muted-foreground">Every published assignment for the learner's cohort.</p>
+            </div>
+            <Switch checked={f.certificate_requires_all_assignments} onCheckedChange={(v) => set('certificate_requires_all_assignments', v)} />
+          </div>
+          <div className="flex items-center justify-between rounded-md border border-border p-3 sm:col-span-2">
+            <div>
+              <p className="text-sm font-medium">Capstone project submitted</p>
+              <p className="text-xs text-muted-foreground">Mark an assignment as the capstone when you create it.</p>
+            </div>
+            <Switch checked={f.certificate_requires_capstone} onCheckedChange={(v) => set('certificate_requires_capstone', v)} />
+          </div>
+          <div className="flex items-center justify-between rounded-md border border-border p-3 sm:col-span-2">
+            <div>
+              <p className="text-sm font-medium">Every competency demonstrated</p>
+              <p className="text-xs text-muted-foreground">
+                Each competency of the programme that applies to the learner's track must be rated Competent or Advanced on graded work.
+                Set competencies on the programme's Competencies tab and link them to assignment rubrics first.
+              </p>
+            </div>
+            <Switch
+              aria-label="Every competency demonstrated"
+              checked={f.certificate_requires_competencies}
+              onCheckedChange={(v) => set('certificate_requires_competencies', v)}
+            />
+          </div>
         </TabsContent>
         <TabsContent value="privacy" className="pt-4">
           <PrivacyNoticeEditor />

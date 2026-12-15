@@ -10,7 +10,7 @@ type UseAssignmentsOptions = {
   enabled?: boolean;
 };
 
-export const ASSIGNMENT_COLUMNS = 'id, classroom_id, cohort_id, unit_id, lesson_id, curriculum_lesson_id, title, instructions, due_date, max_score, status, created_by, created_at, updated_at';
+export const ASSIGNMENT_COLUMNS = 'id, classroom_id, cohort_id, unit_id, lesson_id, curriculum_lesson_id, title, instructions, due_date, max_score, is_capstone, status, created_by, created_at, updated_at';
 
 export type AssignmentSubmissionPayload = {
   text?: string;

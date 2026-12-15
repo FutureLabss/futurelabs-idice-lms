@@ -11,6 +11,7 @@ export const testHubSettings = {
   certificate_template: {}, invoice_prefix: 'INV-',
   escalation_steps: [1, 3, 7, 10, 14, 21, 30, 37, 44, 51, 60], escalation_repeat_days: 14, dropout_days: 21,
   bank_reconciliation_enabled: true,
+  certificate_min_attendance_pct: 70, certificate_requires_all_assignments: true, certificate_requires_capstone: true,
 } as HubSettings;
 
 export const testHub = {

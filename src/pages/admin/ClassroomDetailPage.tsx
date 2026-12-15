@@ -57,7 +57,7 @@ const STATUS_COLOURS: Record<string, string> = {
   cancelled: 'bg-destructive/15 text-destructive border-destructive/30',
 };
 
-const emptyAssignmentForm = { title: '', instructions: '', due_date: '', cohort_id: '', status: 'draft', max_score: '' };
+const emptyAssignmentForm = { title: '', instructions: '', due_date: '', cohort_id: '', status: 'draft', max_score: '', is_capstone: false };
 const emptyPresentationForm = { title: '', instructions: '', cohort_id: '', scheduled_date: '', start_time: '', end_time: '', location: '', meeting_link: '', max_score: '100', pass_score: '50' };
 
 const toDateTimeLocal = (value?: string | null) => {
@@ -694,6 +694,7 @@ export default function ClassroomDetailPage() {
       cohort_id: assignment.cohort_id || '',
       status: assignment.status || 'draft',
       max_score: assignment.max_score != null ? String(assignment.max_score) : '',
+      is_capstone: !!assignment.is_capstone,
     });
     setAssignmentModal(true);
   }, []);
@@ -714,6 +715,7 @@ export default function ClassroomDetailPage() {
       cohort_id: assignmentForm.cohort_id || null,
       status: assignmentForm.status,
       max_score: assignmentForm.max_score ? Number(assignmentForm.max_score) : null,
+      is_capstone: assignmentForm.is_capstone,
     };
 
     try {
@@ -1647,6 +1649,16 @@ export default function ClassroomDetailPage() {
               <Switch
                 checked={assignmentForm.status === 'published'}
                 onCheckedChange={v => setAssignmentForm(f => ({ ...f, status: v ? 'published' : 'draft' }))}
+              />
+            </div>
+            <div className="flex items-center justify-between rounded-lg border border-border px-4 py-3">
+              <div>
+                <p className="text-sm font-medium">Capstone project</p>
+                <p className="text-xs text-muted-foreground">Learners must submit it to be eligible for a certificate</p>
+              </div>
+              <Switch
+                checked={assignmentForm.is_capstone}
+                onCheckedChange={v => setAssignmentForm(f => ({ ...f, is_capstone: v }))}
               />
             </div>
             <Button onClick={handleSaveAssignment} disabled={savingAssignment} className="w-full">

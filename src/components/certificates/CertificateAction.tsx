@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Award, ChevronDown, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatMoney, hubLocale } from '@/lib/hubFormat';
+import { EligibilityChecklist } from './EligibilityChecklist';
 
 interface Props {
   enrollmentId: string;
@@ -23,8 +24,9 @@ interface Props {
 const money = (n: number) => `${formatMoney(n)}`;
 
 // One student's certificate: request it (tutor, training manager, hub admin), issue
-// it (CEO or training manager), or view / resend / revoke an issued one. Fees must be
-// cleared first; only the CEO can override, with a reason.
+// it (owner or training manager), or view / resend / revoke an issued one. Fees must
+// be cleared and the completion criteria met (attendance, assignments, capstone);
+// only the owner can override either, with a reason.
 export function CertificateAction({ enrollmentId, studentName, programName, certs }: Props) {
   const state = certs.data.get(enrollmentId);
   const [open, setOpen] = useState<'issue' | 'request' | 'revoke' | null>(null);
@@ -106,8 +108,13 @@ export function CertificateAction({ enrollmentId, studentName, programName, cert
 
   if (!state.can_request && !state.can_approve) return <span className="text-xs text-muted-foreground">—</span>;
 
-  const blocked = owed > 0 && !state.is_ceo;
+  const incomplete = !!state.eligibility && !state.eligibility.eligible;
+  const blocked = (owed > 0 || incomplete) && !state.is_ceo;
   const direct = state.can_approve;
+  const needsReason = open === 'issue' && (owed > 0 || incomplete);
+  const reasonLabel = owed > 0 && incomplete
+    ? `Why issue with ${money(owed)} outstanding and the criteria not met?`
+    : owed > 0 ? `Why issue with ${money(owed)} still outstanding?` : 'Why issue before the criteria are met?';
 
   return (
     <>
@@ -116,6 +123,11 @@ export function CertificateAction({ enrollmentId, studentName, programName, cert
           <Award className="mr-1.5 h-4 w-4" />{direct ? 'Issue certificate' : 'Request certificate'}
         </Button>
         {owed > 0 && <span className="text-xs text-destructive">{money(owed)} outstanding</span>}
+        {incomplete && (
+          <span className="max-w-56 text-xs text-destructive" title={state.eligibility!.missing.join('\n')}>
+            Not complete: {state.eligibility!.missing[0]}{state.eligibility!.missing.length > 1 ? ` (+${state.eligibility!.missing.length - 1})` : ''}
+          </span>
+        )}
       </div>
       <Dialog open={open === 'issue' || open === 'request'} onOpenChange={o => !o && setOpen(null)}>
         <DialogContent className="max-w-md">
@@ -124,10 +136,16 @@ export function CertificateAction({ enrollmentId, studentName, programName, cert
             <DialogDescription>
               {open === 'issue'
                 ? `Confirms that this student completed ${programName || 'the programme'}. Anyone with the link can verify it.`
-                : 'The CEO or the training manager will be asked to approve it. Nothing is issued or sent to the student until then.'}
+                : 'The owner or the training manager will be asked to approve it. Nothing is issued or sent to the student until then.'}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
+            {state.eligibility && (
+              <div className="rounded-md border border-border p-3">
+                <p className="mb-2 text-sm font-medium">Completion criteria</p>
+                <EligibilityChecklist eligibility={state.eligibility} />
+              </div>
+            )}
             <div>
               <Label htmlFor="cert-name">Name on the certificate</Label>
               <Input id="cert-name" value={name} onChange={e => setName(e.target.value)} className="mt-1.5" />
@@ -139,10 +157,11 @@ export function CertificateAction({ enrollmentId, studentName, programName, cert
                 <Textarea id="cert-note" rows={2} value={note} onChange={e => setNote(e.target.value)} className="mt-1.5" placeholder="e.g. Completed all modules and the final project" />
               </div>
             )}
-            {open === 'issue' && owed > 0 && (
+            {needsReason && (
               <div>
-                <Label htmlFor="cert-override">Why issue with {money(owed)} still outstanding?</Label>
-                <Textarea id="cert-override" rows={2} value={override} onChange={e => setOverride(e.target.value)} className="mt-1.5" placeholder="e.g. Full scholarship" />
+                <Label htmlFor="cert-override">{reasonLabel}</Label>
+                <Textarea id="cert-override" rows={2} value={override} onChange={e => setOverride(e.target.value)} className="mt-1.5"
+                  placeholder={owed > 0 ? 'e.g. Full scholarship' : 'e.g. Capstone presented in person'} />
               </div>
             )}
             {open === 'issue' && (
@@ -152,14 +171,14 @@ export function CertificateAction({ enrollmentId, studentName, programName, cert
             )}
           </div>
           <DialogFooter>
-            <Button disabled={busy || !name.trim() || (open === 'issue' && owed > 0 && !override.trim())}
+            <Button disabled={busy || !name.trim() || (needsReason && !override.trim())}
               onClick={() => run(async () => {
                 if (open === 'issue') {
                   const sent = await certs.issue(enrollmentId, name.trim(), email, override.trim());
                   toast.success(sent ? `Certificate issued and emailed to ${sent.sent_to}` : 'Certificate issued');
                 } else {
                   await certs.request(enrollmentId, name.trim(), note.trim());
-                  toast.success('Requested. The CEO and the training manager have been notified.');
+                  toast.success('Requested. The owner and the training manager have been notified.');
                 }
               })}>
               {busy ? 'Saving…' : open === 'issue' ? 'Issue certificate' : 'Send request'}

@@ -142,13 +142,13 @@ isOneToOne: false
                   ]
                 },"assignments": {
                   Row: {
-                    "classroom_id": string,"cohort_id": string | null,"created_at": string,"created_by": string | null,"curriculum_lesson_id": string | null,"due_date": string | null,"hub_id": string,"id": string,"instructions": string | null,"lesson_id": string | null,"max_score": number | null,"pass_score": number | null,"status": string,"title": string,"unit_id": string | null,"updated_at": string
+                    "classroom_id": string,"cohort_id": string | null,"created_at": string,"created_by": string | null,"curriculum_lesson_id": string | null,"due_date": string | null,"hub_id": string,"id": string,"instructions": string | null,"lesson_id": string | null,"max_score": number | null,"pass_score": number | null,"status": string,"title": string,"unit_id": string | null,"updated_at": string,"is_capstone": boolean,
                   }
                   Insert: {
-                    "classroom_id": string,"cohort_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"curriculum_lesson_id"?: string | null,"due_date"?: string | null,"hub_id": string,"id"?: string,"instructions"?: string | null,"lesson_id"?: string | null,"max_score"?: number | null,"pass_score"?: number | null,"status"?: string,"title": string,"unit_id"?: string | null,"updated_at"?: string
+                    "classroom_id": string,"cohort_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"curriculum_lesson_id"?: string | null,"due_date"?: string | null,"hub_id": string,"id"?: string,"instructions"?: string | null,"lesson_id"?: string | null,"max_score"?: number | null,"pass_score"?: number | null,"status"?: string,"title": string,"unit_id"?: string | null,"updated_at"?: string,"is_capstone"?: boolean,
                   }
                   Update: {
-                    "classroom_id"?: string,"cohort_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"curriculum_lesson_id"?: string | null,"due_date"?: string | null,"hub_id"?: string,"id"?: string,"instructions"?: string | null,"lesson_id"?: string | null,"max_score"?: number | null,"pass_score"?: number | null,"status"?: string,"title"?: string,"unit_id"?: string | null,"updated_at"?: string
+                    "classroom_id"?: string,"cohort_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"curriculum_lesson_id"?: string | null,"due_date"?: string | null,"hub_id"?: string,"id"?: string,"instructions"?: string | null,"lesson_id"?: string | null,"max_score"?: number | null,"pass_score"?: number | null,"status"?: string,"title"?: string,"unit_id"?: string | null,"updated_at"?: string,"is_capstone"?: boolean,
                   }
                   Relationships: [
                     {
@@ -390,13 +390,13 @@ isOneToOne: false
                   ]
                 },"certificates": {
                   Row: {
-                    "code": string,"cohort_id": string | null,"cohort_label": string | null,"completed_on": string | null,"emailed_at": string | null,"enrollment_id": string,"fee_override_reason": string | null,"hub_id": string,"id": string,"issued_at": string,"issued_by": string | null,"issued_by_name": string | null,"program_name": string,"request_id": string | null,"revoke_reason": string | null,"revoked_at": string | null,"revoked_by": string | null,"student_id": string | null,"student_name": string
+                    "code": string,"cohort_id": string | null,"cohort_label": string | null,"completed_on": string | null,"emailed_at": string | null,"enrollment_id": string,"fee_override_reason": string | null,"hub_id": string,"id": string,"issued_at": string,"issued_by": string | null,"issued_by_name": string | null,"program_name": string,"request_id": string | null,"revoke_reason": string | null,"revoked_at": string | null,"revoked_by": string | null,"student_id": string | null,"student_name": string,"completion_override_reason": string | null,
                   }
                   Insert: {
-                    "code": string,"cohort_id"?: string | null,"cohort_label"?: string | null,"completed_on"?: string | null,"emailed_at"?: string | null,"enrollment_id": string,"fee_override_reason"?: string | null,"hub_id": string,"id"?: string,"issued_at"?: string,"issued_by"?: string | null,"issued_by_name"?: string | null,"program_name": string,"request_id"?: string | null,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"student_id"?: string | null,"student_name": string
+                    "code": string,"cohort_id"?: string | null,"cohort_label"?: string | null,"completed_on"?: string | null,"emailed_at"?: string | null,"enrollment_id": string,"fee_override_reason"?: string | null,"hub_id": string,"id"?: string,"issued_at"?: string,"issued_by"?: string | null,"issued_by_name"?: string | null,"program_name": string,"request_id"?: string | null,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"student_id"?: string | null,"student_name": string,"completion_override_reason"?: string | null,
                   }
                   Update: {
-                    "code"?: string,"cohort_id"?: string | null,"cohort_label"?: string | null,"completed_on"?: string | null,"emailed_at"?: string | null,"enrollment_id"?: string,"fee_override_reason"?: string | null,"hub_id"?: string,"id"?: string,"issued_at"?: string,"issued_by"?: string | null,"issued_by_name"?: string | null,"program_name"?: string,"request_id"?: string | null,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"student_id"?: string | null,"student_name"?: string
+                    "code"?: string,"cohort_id"?: string | null,"cohort_label"?: string | null,"completed_on"?: string | null,"emailed_at"?: string | null,"enrollment_id"?: string,"fee_override_reason"?: string | null,"hub_id"?: string,"id"?: string,"issued_at"?: string,"issued_by"?: string | null,"issued_by_name"?: string | null,"program_name"?: string,"request_id"?: string | null,"revoke_reason"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"student_id"?: string | null,"student_name"?: string,"completion_override_reason"?: string | null,
                   }
                   Relationships: [
                     {

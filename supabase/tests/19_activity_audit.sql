@@ -43,6 +43,10 @@ insert into hubs (id, slug, name, status) values
 insert into hub_settings (hub_id, currency, locale, time_zone, branding, dropout_days, bank_reconciliation_enabled) values
   (:hub_a, 'NGN', 'en-NG', 'Africa/Lagos', '{"name": "Hub A Academy"}', 21, true),
   (:hub_b, 'GHS', 'en-GH', 'Africa/Accra', '{}', 21, false);
+-- The completion rule (20261211000002) is tested in 26_certificate_eligibility.sql;
+-- this file is about fees, roles and approvals, so the rule is off here.
+update hub_settings set certificate_min_attendance_pct = null,
+  certificate_requires_all_assignments = false, certificate_requires_capstone = false;
 insert into auth.users (id, email, aud, role, raw_user_meta_data)
 select u, u::text || '@test.local', 'authenticated', 'authenticated', jsonb_build_object('full_name', 'User ' || right(u::text, 2))
 from unnest(array[:owner, :admin, :manager, :tutor, :student, :mkt, :dual, :s_drop, :s_att]::uuid[]) u;

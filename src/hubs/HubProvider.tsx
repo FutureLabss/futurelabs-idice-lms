@@ -39,6 +39,12 @@ export interface HubSettings {
   dropout_days: number;
   /** owner switch: bank statement import and matching */
   bank_reconciliation_enabled: boolean;
+  /** certificate completion rule; null = no attendance minimum */
+  certificate_min_attendance_pct: number | null;
+  certificate_requires_all_assignments: boolean;
+  certificate_requires_capstone: boolean;
+  /** owner switch: every competency that applies must be demonstrated */
+  certificate_requires_competencies: boolean;
 }
 
 interface HubContextValue {

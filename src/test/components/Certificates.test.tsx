@@ -3,12 +3,24 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import { CertificateAction } from '@/components/certificates/CertificateAction';
 import { CertificateView } from '@/components/certificates/CertificateView';
+import type { CertificateEligibility } from '@/components/certificates/EligibilityChecklist';
 
 const base = {
   enrollment_id: 'e1', certificate_id: null, code: null, issued_at: null, issued_by_name: null, emailed_at: null,
   request_id: null, requested_at: null, requested_by_name: null, outstanding: 0, can_request: true, can_approve: false, is_ceo: false,
+  eligibility: null,
 };
-type State = typeof base & { certificate_id: string | null; code: string | null; issued_at: string | null; request_id: string | null; requested_by_name: string | null };
+type State = Omit<typeof base, 'eligibility'> & {
+  certificate_id: string | null; code: string | null; issued_at: string | null; request_id: string | null; requested_by_name: string | null;
+  eligibility: CertificateEligibility | null;
+};
+
+const lowAttendance: CertificateEligibility = {
+  eligible: false, missing: ['Attendance 50.0% (needs 70%)'],
+  attendance_pct: 50, classes_held: 4, classes_attended: 2, min_attendance_pct: 70, attendance_ok: false,
+  assignments_total: 2, assignments_submitted: 2, requires_all_assignments: true, assignments_ok: true,
+  capstones_total: 1, capstones_submitted: 1, requires_capstone: true, capstone_ok: true,
+};
 
 const certsWith = (state: Partial<State>) => ({
   data: new Map([['e1', { ...base, ...state }]]),
@@ -48,6 +60,32 @@ describe('CertificateAction', () => {
     fireEvent.change(screen.getByLabelText(/still outstanding/), { target: { value: 'Full scholarship' } });
     fireEvent.click(issueButton);
     await waitFor(() => expect(certs.issue).toHaveBeenCalledWith('e1', 'ada obi', true, 'Full scholarship'));
+  });
+
+  it('blocks a request while the completion criteria are not met', () => {
+    renderAction(certsWith({ eligibility: lowAttendance }));
+    expect(screen.getByRole('button', { name: /Request certificate/ })).toBeDisabled();
+    expect(screen.getByText('Not complete: Attendance 50.0% (needs 70%)')).toBeInTheDocument();
+  });
+
+  it('shows the owner the checklist and needs a reason to issue before the criteria are met', async () => {
+    const certs = certsWith({ eligibility: lowAttendance, can_approve: true, is_ceo: true });
+    renderAction(certs);
+    fireEvent.click(screen.getByRole('button', { name: /Issue certificate/ }));
+    expect(screen.getByText('Attendance 50% of 4 classes held (needs 70%)')).toBeInTheDocument();
+    expect(screen.getByText('2 of 2 assignments submitted')).toBeInTheDocument();
+    expect(screen.getByText('Capstone project submitted')).toBeInTheDocument();
+    const issueButton = screen.getAllByRole('button', { name: 'Issue certificate' }).at(-1)!;
+    expect(issueButton).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Why issue before the criteria are met?'), { target: { value: 'Medical absence' } });
+    fireEvent.click(issueButton);
+    await waitFor(() => expect(certs.issue).toHaveBeenCalledWith('e1', 'ada obi', true, 'Medical absence'));
+  });
+
+  it('lets an approver issue straight away when the criteria are met', () => {
+    renderAction(certsWith({ eligibility: { ...lowAttendance, eligible: true, missing: [], attendance_pct: 75, attendance_ok: true }, can_approve: true }));
+    expect(screen.getByRole('button', { name: /Issue certificate/ })).toBeEnabled();
+    expect(screen.queryByText(/Not complete/)).not.toBeInTheDocument();
   });
 
   it('shows a pending request to the requester and a review link to approvers', () => {

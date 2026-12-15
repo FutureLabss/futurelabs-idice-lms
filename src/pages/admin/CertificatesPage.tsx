@@ -14,6 +14,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { formatMoney, hubLocale } from '@/lib/hubFormat';
+import { EligibilityChecklist } from '@/components/certificates/EligibilityChecklist';
 
 const STATUS_COLOURS: Record<string, string> = {
   pending: 'bg-warning/15 text-warning border-warning/30',
@@ -23,6 +24,7 @@ const STATUS_COLOURS: Record<string, string> = {
 };
 
 const money = (n: number) => `${formatMoney(n)}`;
+const incomplete = (r: CertificateRequest) => !!r.eligibility && !r.eligibility.eligible;
 
 export default function CertificatesPage() {
   const isOwner = useHub().hasRole('owner');   // the old CEO
@@ -47,6 +49,11 @@ export default function CertificatesPage() {
     { key: 'outstanding', header: 'Fees', render: (r: CertificateRequest) => Number(r.outstanding) > 0
       ? <span className="font-medium text-destructive">{money(r.outstanding)} owing</span>
       : <span className="text-success">Cleared</span> },
+    { key: 'completion', header: 'Completion', exportable: false, render: (r: CertificateRequest) => r.eligibility
+      ? (r.eligibility.eligible
+          ? <span className="text-success">Criteria met</span>
+          : <span className="max-w-64 text-xs font-medium text-destructive">{r.eligibility.missing.join(' · ')}</span>)
+      : <span className="text-muted-foreground">—</span> },
     { key: 'status', header: 'Status', render: (r: CertificateRequest) => (
       <div>
         <Badge variant="outline" className={`capitalize ${STATUS_COLOURS[r.status]}`}>{r.status}</Badge>
@@ -58,8 +65,9 @@ export default function CertificatesPage() {
       <div className="flex flex-wrap justify-end gap-2">
         {r.status === 'pending' && r.can_approve && (
           <>
-            <Button size="sm" disabled={Number(r.outstanding) > 0 && !isOwner}
-              title={Number(r.outstanding) > 0 && !isOwner ? 'Fees outstanding: only the CEO can approve' : undefined}
+            <Button size="sm" disabled={(Number(r.outstanding) > 0 || incomplete(r)) && !isOwner}
+              title={!isOwner && Number(r.outstanding) > 0 ? 'Fees outstanding: only the owner can approve'
+                : !isOwner && incomplete(r) ? 'Completion criteria not met: only the owner can approve' : undefined}
               onClick={() => setDeciding({ request: r, approve: true })}>Approve</Button>
             <Button size="sm" variant="outline" onClick={() => setDeciding({ request: r, approve: false })}>Decline</Button>
           </>
@@ -75,7 +83,7 @@ export default function CertificatesPage() {
   return (
     <div>
       <PageHeader title="Certificates"
-        description="Tutors, the training manager and hub admins request certificates; the CEO or the training manager approves. Students must have cleared their fees." />
+        description="Tutors, the training manager and hub admins request certificates; the owner or the training manager approves. Students must have cleared their fees and met the completion criteria (Settings → Certificate)." />
       <Tabs value={tab} onValueChange={v => setTab(v as RequestStatus | 'all')} className="mb-4">
         <TabsList>
           <TabsTrigger value="pending">Awaiting approval</TabsTrigger>
@@ -115,7 +123,12 @@ function DecisionDialog({ request, approve, isCeo, onClose, onApprove, onDecline
   const [email, setEmail] = useState(true);
   const [busy, setBusy] = useState(false);
   const owed = Number(request.outstanding) || 0;
-  const valid = approve ? name.trim() && (owed === 0 || (isCeo && reason.trim())) : reason.trim();
+  const notMet = incomplete(request);
+  const needsReason = approve && (owed > 0 || notMet);
+  const valid = approve ? name.trim() && (!needsReason || (isCeo && reason.trim())) : reason.trim();
+  const reasonLabel = !approve ? 'Reason (shown to the person who asked)'
+    : owed > 0 && notMet ? `Why issue with ${money(owed)} outstanding and the criteria not met?`
+    : owed > 0 ? `Why issue with ${money(owed)} still outstanding?` : 'Why issue before the criteria are met?';
 
   const submit = async () => {
     setBusy(true);
@@ -145,19 +158,23 @@ function DecisionDialog({ request, approve, isCeo, onClose, onApprove, onDecline
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
+          {approve && request.eligibility && (
+            <div className="rounded-md border border-border p-3">
+              <p className="mb-2 text-sm font-medium">Completion criteria</p>
+              <EligibilityChecklist eligibility={request.eligibility} />
+            </div>
+          )}
           {approve && (
             <div>
               <Label htmlFor="approve-name">Name on the certificate</Label>
               <Input id="approve-name" value={name} onChange={e => setName(e.target.value)} className="mt-1.5" />
             </div>
           )}
-          {(!approve || owed > 0) && (
+          {(!approve || needsReason) && (
             <div>
-              <Label htmlFor="decision-reason">
-                {approve ? `Why issue with ${money(owed)} still outstanding?` : 'Reason (shown to the person who asked)'}
-              </Label>
+              <Label htmlFor="decision-reason">{reasonLabel}</Label>
               <Textarea id="decision-reason" rows={2} value={reason} onChange={e => setReason(e.target.value)} className="mt-1.5"
-                placeholder={approve ? 'e.g. Full scholarship' : 'e.g. Final project not yet submitted'} />
+                placeholder={!approve ? 'e.g. Final project not yet submitted' : owed > 0 ? 'e.g. Full scholarship' : 'e.g. Capstone presented in person'} />
             </div>
           )}
           {approve && (

@@ -56,7 +56,7 @@ const STATUS_COLOURS: Record<string, string> = {
 };
 
 const COHORT_STATUSES = ['upcoming', 'active', 'completed', 'archived'] as const;
-const emptyAssignmentForm = { title: '', instructions: '', due_date: '', cohort_id: '', unit_id: '', status: 'draft', max_score: '' };
+const emptyAssignmentForm = { title: '', instructions: '', due_date: '', cohort_id: '', unit_id: '', status: 'draft', max_score: '', is_capstone: false };
 
 const toDateTimeLocal = (value?: string | null) => {
   if (!value) return '';
@@ -530,6 +530,7 @@ export default function ClassroomWorkspacePage() {
       unit_id: assignment.unit_id || '',
       status: assignment.status || 'draft',
       max_score: assignment.max_score != null ? String(assignment.max_score) : '',
+      is_capstone: !!assignment.is_capstone,
     });
     setAssignOpen(true);
   };
@@ -551,6 +552,7 @@ export default function ClassroomWorkspacePage() {
       unit_id: assignForm.unit_id || null,
       status: assignForm.status,
       max_score: assignForm.max_score ? Number(assignForm.max_score) : null,
+      is_capstone: assignForm.is_capstone,
     };
 
     try {
@@ -1349,6 +1351,16 @@ export default function ClassroomWorkspacePage() {
                         <Switch
                           checked={assignForm.status === 'published'}
                           onCheckedChange={v => setAssignForm(f => ({ ...f, status: v ? 'published' : 'draft' }))}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between rounded-lg border border-border px-4 py-3">
+                        <div>
+                          <p className="text-sm font-medium">Capstone project</p>
+                          <p className="text-xs text-muted-foreground">Learners must submit it to be eligible for a certificate</p>
+                        </div>
+                        <Switch
+                          checked={assignForm.is_capstone}
+                          onCheckedChange={v => setAssignForm(f => ({ ...f, is_capstone: v }))}
                         />
                       </div>
                       <Button onClick={handleSaveAssignment} disabled={savingAssign} className="w-full">{savingAssign ? 'Saving...' : assignEditing ? 'Save Assignment' : 'Create Assignment'}</Button>

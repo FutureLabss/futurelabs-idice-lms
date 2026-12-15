@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { untypedRpc } from '@/lib/untypedRpc';
+import type { CertificateEligibility } from '@/components/certificates/EligibilityChecklist';
 
 export type RequestStatus = 'pending' | 'approved' | 'declined' | 'cancelled';
 
@@ -22,6 +23,8 @@ export interface CertificateRequest {
   can_approve: boolean;
   mine: boolean;
   code: string | null;
+  /** pending requests only */
+  eligibility: CertificateEligibility | null;
 }
 
 export function useCertificateRequests(status: RequestStatus | 'all') {
