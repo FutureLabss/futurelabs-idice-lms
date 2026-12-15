@@ -4,7 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAttendanceSession } from '@/hooks/useAttendance';
 import { useHub } from '@/hubs/HubProvider';
 import { usePresentations } from '@/hooks/usePresentations';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import CohortDiscussionPanel from '@/components/discussion/CohortDiscussionPanel';
 import { supabase } from '@/lib/supabase';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { DataTable } from '@/components/shared/DataTable';
@@ -31,6 +32,7 @@ import {
   GraduationCap,
   Loader2,
   Megaphone,
+  MessagesSquare,
   Pencil,
   Presentation,
   RefreshCw,
@@ -388,6 +390,7 @@ function AttendanceDrillDown({ session }: { session: any }) {
 
 export default function CohortDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const queryKey = ['cohort-detail', id];
@@ -711,12 +714,13 @@ export default function CohortDetailPage() {
         ))}
       </div>
 
-      <Tabs defaultValue="students">
+      <Tabs defaultValue={searchParams.get('tab') || 'students'}>
         <TabsList className="mb-6 flex-wrap h-auto gap-1">
           <TabsTrigger value="students"><GraduationCap className="h-4 w-4 mr-1.5" />Students ({members.length})</TabsTrigger>
           <TabsTrigger value="attendance"><ClipboardList className="h-4 w-4 mr-1.5" />Attendance ({attendanceSessions.length})</TabsTrigger>
           <TabsTrigger value="assignments"><ClipboardCheck className="h-4 w-4 mr-1.5" />Assignments ({assignments.length})</TabsTrigger>
           <TabsTrigger value="announcements"><Megaphone className="h-4 w-4 mr-1.5" />Announcements</TabsTrigger>
+          <TabsTrigger value="discussion"><MessagesSquare className="h-4 w-4 mr-1.5" />Discussion</TabsTrigger>
           <TabsTrigger value="presentations"><Presentation className="h-4 w-4 mr-1.5" />Presentations ({presentations.length})</TabsTrigger>
           {cohort.classrooms && <TabsTrigger value="classroom"><School className="h-4 w-4 mr-1.5" />Classroom</TabsTrigger>}
           <TabsTrigger value="analytics"><BarChart2 className="h-4 w-4 mr-1.5" />Analytics</TabsTrigger>
@@ -792,6 +796,10 @@ export default function CohortDetailPage() {
 
         <TabsContent value="announcements">
           <CohortAnnouncementsPanel cohortId={id!} canPost={canAnnounce} canManage={() => canAnnounce} />
+        </TabsContent>
+
+        <TabsContent value="discussion">
+          <CohortDiscussionPanel cohortId={id!} initialThreadId={searchParams.get('thread')} />
         </TabsContent>
 
         <TabsContent value="analytics">

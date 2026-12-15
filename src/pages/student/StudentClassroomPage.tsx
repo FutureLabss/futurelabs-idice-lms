@@ -29,6 +29,7 @@ import {
   CheckCircle2, Clock, AlertCircle, MapPin, ChevronDown, ChevronUp, LayoutList,
   Users, Video, ExternalLink, Send, ShieldCheck, Presentation,
 } from 'lucide-react';
+import CohortDiscussionPanel from '@/components/discussion/CohortDiscussionPanel';
 import { CohortAnnouncementsPanel } from '@/components/cohort/CohortAnnouncementsPanel';
 import { downloadICS } from '@/lib/ics';
 import { usePausedAccess } from '@/hooks/usePausedAccess';
@@ -989,6 +990,7 @@ export default function StudentClassroomPage() {
         <TabsList className="mb-6 flex-wrap h-auto gap-1">
           <TabsTrigger value="curriculum"><LayoutList className="h-4 w-4 mr-1.5" />Curriculum</TabsTrigger>
           {cohortId && <TabsTrigger value="announcements"><Megaphone className="h-4 w-4 mr-1.5" />Announcements</TabsTrigger>}
+          {cohortId && <TabsTrigger value="discussion"><MessagesSquare className="h-4 w-4 mr-1.5" />Discussion</TabsTrigger>}
           <TabsTrigger value="schedule"><Calendar className="h-4 w-4 mr-1.5" />Schedule</TabsTrigger>
           <TabsTrigger value="attendance"><ClipboardList className="h-4 w-4 mr-1.5" />Attendance</TabsTrigger>
           <TabsTrigger value="assignments"><BookOpen className="h-4 w-4 mr-1.5" />Assignments</TabsTrigger>
@@ -1007,6 +1009,11 @@ export default function StudentClassroomPage() {
         {cohortId && (
           <TabsContent value="announcements">
             <CohortAnnouncementsPanel cohortId={cohortId} canPost={false} canManage={() => false} />
+          </TabsContent>
+        )}
+        {cohortId && (
+          <TabsContent value="discussion">
+            <CohortDiscussionPanel cohortId={cohortId} initialThreadId={searchParams.get('thread')} />
           </TabsContent>
         )}
 

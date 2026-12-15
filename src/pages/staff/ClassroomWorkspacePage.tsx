@@ -37,6 +37,7 @@ import {
   LayoutList, Layers, PlayCircle, CheckCircle, XCircle, Pencil, Eye, RefreshCw,
   UserPlus, UserMinus, UserCheck, Trash2, Bell,
 } from 'lucide-react';
+import CohortDiscussionPanel from '@/components/discussion/CohortDiscussionPanel';
 import { CohortAnnouncementsPanel } from '@/components/cohort/CohortAnnouncementsPanel';
 import { SessionTrackFields } from '@/components/cohort/SessionTrackFields';
 import { downloadICS } from '@/lib/ics';
@@ -232,6 +233,36 @@ function SubmissionsModal({ assignment }: { assignment: any }) {
         </div>
       ))}
       {submissions.length === 0 && <p className="text-center text-muted-foreground py-6">No submissions yet</p>}
+    </div>
+  );
+}
+
+function StaffDiscussionTab({ cohorts, initialCohortId, initialThreadId }: {
+  cohorts: { id: string; cohort_label: string; status: string }[];
+  initialCohortId: string | null;
+  initialThreadId: string | null;
+}) {
+  const open = cohorts.filter(c => c.status !== 'archived');
+  const [cohortId, setCohortId] = useState(initialCohortId ?? '');
+  const selected = cohortId || open[0]?.id || '';
+
+  if (open.length === 0) {
+    return <p className="py-10 text-center text-sm text-muted-foreground">This classroom has no cohorts yet.</p>;
+  }
+  return (
+    <div className="space-y-4">
+      <div className="max-w-xs">
+        <Label>Cohort</Label>
+        <Select value={selected} onValueChange={setCohortId}>
+          <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
+          <SelectContent>{open.map(c => <SelectItem key={c.id} value={c.id}>{c.cohort_label}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>
+      <CohortDiscussionPanel
+        key={selected}
+        cohortId={selected}
+        initialThreadId={selected === initialCohortId ? initialThreadId : null}
+      />
     </div>
   );
 }
@@ -818,7 +849,13 @@ export default function ClassroomWorkspacePage() {
           {can.can_view_students && <TabsTrigger value="students"><Users className="h-4 w-4 mr-1.5" />Students ({students.length})</TabsTrigger>}
           {canViewAssignments && <TabsTrigger value="assignments"><BookOpen className="h-4 w-4 mr-1.5" />Assignments</TabsTrigger>}
           <TabsTrigger value="announcements"><Megaphone className="h-4 w-4 mr-1.5" />Announcements</TabsTrigger>
+          <TabsTrigger value="discussion"><MessagesSquare className="h-4 w-4 mr-1.5" />Discussion</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="discussion">
+          <StaffDiscussionTab cohorts={cohorts} initialCohortId={searchParams.get('cohort')} initialThreadId={searchParams.get('thread')} />
+        </TabsContent>
+
         <TabsContent value="announcements">
           <StaffAnnouncementsTab cohorts={cohorts} userId={user?.id} isLead={hasRole('owner', 'admin', 'manager')} />
         </TabsContent>
