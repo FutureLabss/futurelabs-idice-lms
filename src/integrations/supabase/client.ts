@@ -1,11 +1,9 @@
-// Supabase client for subdomain tenancy.
+// Supabase client.
 //
-// Session: chunked cookies on .<VITE_ROOT_DOMAIN> (see ./cookieStorage), shared
-// by the root domain and every hub host.
+// Session: chunked host-only cookies (see ./cookieStorage).
 //
-// Hub: every request carries x-hub-id for the hub of THIS tab (set by
-// HubProvider from the host name), never from storage, so two tabs on two hub
-// hosts show two hubs. RLS reads it through current_hub_id().
+// Hub: every request carries x-hub-id for the app's one hub (set by HubProvider
+// once membership is confirmed). RLS reads it through current_hub_id().
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { AUTH_STORAGE_KEY, cookieStorage } from './cookieStorage';
@@ -15,7 +13,7 @@ const anonKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.en
 
 let activeHubId: string | null = null;
 
-/** Called by HubProvider once the host's hub is confirmed. null = no hub (root, public pages). */
+/** Called by HubProvider once the hub is confirmed. null = no hub yet (public pages). */
 export const setActiveHub = (id: string | null) => {
   activeHubId = id;
 };

@@ -3,7 +3,7 @@
 // create_admin_invite repeats the owner check in the database.
 import { requireHub, errorResponse, HttpError } from '../_shared/hub.ts';
 import { corsHeaders, preflight } from '../_shared/cors.ts';
-import { hubUrl } from '../_shared/urls.ts';
+import { appUrl } from '../_shared/urls.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return preflight(req);
@@ -21,9 +21,8 @@ Deno.serve(async (req) => {
     const { error: rpcErr } = await ctx.asUser.rpc('create_admin_invite', { p_email: email });
     if (rpcErr) throw new HttpError(400, rpcErr.message);
 
-    const { data: hub } = await ctx.admin.from('hubs').select('slug').eq('id', ctx.hubId).single();
     const { data: inviteData, error: inviteErr } = await ctx.admin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: hubUrl(hub!.slug, '/set-password?next=%2Fadmin'),
+      redirectTo: appUrl('/set-password?next=%2Fadmin'),
     });
 
     let alreadyExisted = false;

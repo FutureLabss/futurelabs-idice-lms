@@ -1,25 +1,23 @@
-// CORS for subdomain tenancy: the browser calls Edge Functions from the root
-// domain (https://<ROOT_DOMAIN>) and from every hub host (https://<slug>.<ROOT_DOMAIN>).
-// Only those origins are echoed back; x-hub-id is an allowed request header.
-// ROOT_DOMAIN=localhost (local dev) also allows http:// and any port.
+// CORS: the browser calls Edge Functions from the app's one origin (APP_URL).
+// Only that origin is echoed back; x-hub-id is an allowed request header.
+// A localhost APP_URL (local dev) also allows any localhost / 127.0.0.1 port.
 //
 //   const cors = corsHeaders(req);
 //   if (req.method === 'OPTIONS') return preflight(req);
 //   return new Response(body, { headers: { ...cors, 'Content-Type': 'application/json' } });
-
-const ROOT = (Deno.env.get('ROOT_DOMAIN') ?? 'localhost').toLowerCase().replace(/^\.+|\.+$/g, '');
+import { appOrigin } from './urls.ts';
 
 const ALLOW_HEADERS = 'authorization, x-client-info, apikey, content-type, x-hub-id, x-cron-secret';
+const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
 
-export function isAllowedOrigin(origin: string | null, root: string = ROOT): boolean {
+export function isAllowedOrigin(origin: string | null, app: string = appOrigin()): boolean {
   if (!origin) return false;
-  let url: URL;
-  try { url = new URL(origin); } catch { return false; }
-  const host = url.hostname.toLowerCase();
-  const local = root === 'localhost';
-  if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) return false;
-  if (!local && url.port) return false;
-  return host === root || host.endsWith(`.${root}`);
+  let url: URL, allowed: URL;
+  try { url = new URL(origin); allowed = new URL(app); } catch { return false; }
+  if (LOCAL_HOSTS.includes(allowed.hostname)) {
+    return LOCAL_HOSTS.includes(url.hostname) && (url.protocol === 'http:' || url.protocol === 'https:');
+  }
+  return url.origin === allowed.origin;
 }
 
 export function corsHeaders(req: Request): Record<string, string> {

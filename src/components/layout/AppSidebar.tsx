@@ -1,7 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useHub } from '@/hubs/HubProvider';
-import { hubUrl, rootUrl } from '@/hubs/resolveHub';
 import { useMemo } from 'react';
 import { untypedRpc } from '@/lib/untypedRpc';
 import {
@@ -28,8 +27,7 @@ import {
   Inbox,
   School,
   BookOpen,
-  ChevronsUpDown,
-  Check,
+  Settings,
   Contact,
   Megaphone,
   CalendarClock,
@@ -42,14 +40,6 @@ import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { NotificationBell } from './NotificationBell';
 import { useQuery } from '@tanstack/react-query';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 
 
 const adminNav = [
@@ -113,46 +103,10 @@ interface AppSidebarProps {
   onNavigate?: () => void;
 }
 
-// Every hub the signed-in person can open; each opens on its own host.
-function HubSwitcher() {
-  const { hub, myHubs } = useHub();
-  return (
-    <div className="px-3 pb-2">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-sidebar-accent/50 hover:bg-sidebar-accent transition-colors text-left">
-            <Building2 className="h-3.5 w-3.5 text-sidebar-foreground/60 flex-shrink-0" />
-            <span className="flex-1 truncate text-sidebar-foreground/80">{hub.name}</span>
-            <ChevronsUpDown className="h-3 w-3 text-sidebar-foreground/40 flex-shrink-0" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="end" className="w-52">
-          <DropdownMenuLabel className="text-xs text-muted-foreground">Open another hub</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          {myHubs.map(h => (
-            <DropdownMenuItem
-              key={h.id}
-              onClick={() => { if (h.id !== hub.id) window.location.assign(hubUrl(h.slug, '/')); }}
-              className="flex items-center gap-2 cursor-pointer"
-            >
-              {h.id === hub.id ? <Check className="h-3.5 w-3.5 text-primary flex-shrink-0" /> : <span className="w-3.5" />}
-              <span className="truncate">{h.name}</span>
-            </DropdownMenuItem>
-          ))}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => window.location.assign(rootUrl('/hubs'))} className="cursor-pointer">
-            All hubs
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-}
-
 export function AppSidebar({ variant = 'desktop', onNavigate }: AppSidebarProps) {
   const { signOut, user } = useAuth();
-  const { hub, myHubs, settings, hasRole, isPlatformAdmin } = useHub();
-  const isOwner = hasRole('owner');                 // old superadmin powers, in this hub
+  const { hub, settings, hasRole } = useHub();
+  const isOwner = hasRole('owner');
   const isAdmin = hasRole('owner', 'admin');
   const isMarketing = hasRole('marketing');
   const isOrganization = hasRole('sponsor');
@@ -178,6 +132,7 @@ export function AppSidebar({ variant = 'desktop', onNavigate }: AppSidebarProps)
             ? [
                 { to: '/admin/payroll', icon: Banknote, label: 'Payroll' },
                 { to: '/admin/manage-admins', icon: ShieldCheck, label: 'Manage Admins' },
+                { to: '/admin/settings', icon: Settings, label: 'Settings' },
               ]
             : []),
         ]
@@ -225,18 +180,6 @@ export function AppSidebar({ variant = 'desktop', onNavigate }: AppSidebarProps)
           </NavLink>
         ))}
       </nav>
-
-      {(myHubs.length > 1 || isPlatformAdmin) && (
-        <div className="border-t border-sidebar-border pt-2">
-          <p className="px-6 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40">Hub</p>
-          <HubSwitcher />
-          {isPlatformAdmin && (
-            <a href={rootUrl('/platform/hubs')} className="mx-3 mb-2 flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent">
-              <Building2 className="h-3.5 w-3.5" /> Hub Management
-            </a>
-          )}
-        </div>
-      )}
 
       <div className="px-3 py-4 border-t border-sidebar-border">
         <div className="px-3 py-2 mb-2">

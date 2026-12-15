@@ -3138,22 +3138,8 @@ isOneToOne: false
 "payment_reminder_holds":
 { Args: { "p_enrollment_ids": (string)[] }; Returns: string[]
                            },
-"platform_create_hub":
-{ Args: { "p_currency": string,"p_locale": string,"p_name": string,"p_owner_email": string,"p_slug": string,"p_status"?: string,"p_time_zone": string }; Returns: Json
-                           },
-"platform_invite_owner":
-{ Args: { "p_email": string,"p_hub_id": string }; Returns: string
-                           },
-"platform_list_hubs":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "bank_reconciliation_enabled": boolean,"branding": Json,"certificate_template": Json,"created_at": string,"currency": string,"email_from": string,"hub_id": string,"invoice_prefix": string,"locale": string,"members": number,"name": string,"owners": (string)[],"payment_bank": Json,"pending_invitations": Json,"plan": string,"slug": string,"status": string,"time_zone": string
-            }[]
-                           },
-"platform_set_hub_status":
-{ Args: { "p_hub_id": string,"p_status": string }; Returns: undefined
-                           },
-"platform_update_hub_settings":
-{ Args: { "p_hub_id": string,"p_patch": Json }; Returns: undefined
+"update_hub_settings":
+{ Args: { "p_patch": Json }; Returns: undefined
                            },
 "post_recurring_expense":
 { Args: { "p_id": string,"p_payment_date"?: string }; Returns: string

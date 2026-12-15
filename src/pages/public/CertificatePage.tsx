@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { BadgeCheck, Copy, Download, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { hubLocale } from '@/lib/hubFormat';
-import { hubUrl } from '@/hubs/resolveHub';
+import { appUrl } from '@/hubs/resolveHub';
 import { brandingAssetUrl } from '@/hubs/brandingAsset';
 
 interface VerifiedCertificate extends CertificateData {
@@ -37,8 +37,7 @@ export default function CertificatePage() {
       };
     },
   });
-  // Printed and shared links always point at the issuing hub's host, even from a legacy root-domain link.
-  const url = cert ? hubUrl(cert.hub_slug, `/certificate/${code.toUpperCase()}`) : '';
+  const url = cert ? appUrl(`/certificate/${code.toUpperCase()}`) : '';
 
   if (isLoading) return <div className="flex min-h-screen items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>;
 

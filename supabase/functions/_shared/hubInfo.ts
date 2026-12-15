@@ -2,7 +2,7 @@
 // receipts). Everything that used to be a hard-coded brand, currency or locale comes from here.
 //
 //   const hub = await loadHub(ctx.admin, ctx.hubId);
-//   `${hub.name}: ${money(1500, hub)} due ${formatDate(due, hub)}` → link hubUrl(hub.slug, '/student')
+//   `${hub.name}: ${money(1500, hub)} due ${formatDate(due, hub)}` → link appUrl('/student')
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 
 export interface HubInfo {

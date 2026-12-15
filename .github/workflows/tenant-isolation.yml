@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: No single-tenant literals (₦, en-NG, Africa/Lagos, FutureLabs, hub UUID…)
+      - name: No hard-coded money, locale, time zone or brand literals (₦, en-NG, Africa/Lagos…)
         run: node scripts/check-tenant-literals.mjs
 
       - uses: supabase/setup-cli@v1

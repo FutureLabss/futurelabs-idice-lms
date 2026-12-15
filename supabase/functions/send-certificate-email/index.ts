@@ -3,7 +3,7 @@ import { requireHub, errorResponse, HttpError } from '../_shared/hub.ts';
 import { corsHeaders, preflight } from '../_shared/cors.ts';
 import { loadHub } from '../_shared/hubInfo.ts';
 import { sendEmail } from '../_shared/email.ts';
-import { hubUrl } from '../_shared/urls.ts';
+import { appUrl } from '../_shared/urls.ts';
 
 // Emails a student their certificate link: { certificate_id }. Called by the CEO or a
 // training manager after issuing or approving (or to resend); the caller's permission
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
 
     const hubInfo = await loadHub(db, ctx.hubId);
     const hub = hubInfo.name;
-    const url = hubUrl(hubInfo.slug, `/certificate/${cert.code}`);
+    const url = appUrl(`/certificate/${cert.code}`);
     const name = firstName(cert.student_name);
     const html = `<!DOCTYPE html><html><body style="font-family:Inter,Arial,sans-serif;background:#f7f7fb;padding:24px;color:#0f172a;">
 <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:14px;padding:28px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">

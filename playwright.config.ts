@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process';
 import { defineConfig, devices } from '@playwright/test';
-import { HUB_A, PORT } from './e2e/global-setup';
+import { APP, PORT } from './e2e/global-setup';
 
 // End-to-end tests run against the LOCAL Supabase stack only (`npx supabase start`):
 // URLs and keys come from `supabase status`, and anything that is not loopback is refused.
@@ -32,7 +32,7 @@ export default defineConfig({
   // the dev server compiles each page on first visit; a cold start takes a while
   timeout: 90_000,
   use: {
-    baseURL: HUB_A,
+    baseURL: APP,
     trace: 'on-first-retry',
     navigationTimeout: 60_000,
   },
@@ -47,8 +47,7 @@ export default defineConfig({
     env: {
       VITE_SUPABASE_URL: stack.API_URL,
       VITE_SUPABASE_PUBLISHABLE_KEY: stack.ANON_KEY,
-      VITE_ROOT_DOMAIN: 'localhost',
-      VITE_PLATFORM_NAME: 'LMS (e2e)',
+      VITE_HUB_SLUG: 'idice',
     },
   },
 });

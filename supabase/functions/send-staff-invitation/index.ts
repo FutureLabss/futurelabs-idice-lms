@@ -1,11 +1,11 @@
 // Emails a staff member their classroom invitation (or payroll-only onboarding)
-// for the hub in x-hub-id. Hub owners and admins only. Links open on the hub's host.
+// for the hub in x-hub-id. Hub owners and admins only. Links open on APP_URL.
 import { requireHub, errorResponse, HttpError } from '../_shared/hub.ts';
 import { corsHeaders, preflight } from '../_shared/cors.ts';
 import { escapeHtml } from '../_shared/digestEmail.ts';
 import { loadHub } from '../_shared/hubInfo.ts';
 import { sendEmail } from '../_shared/email.ts';
-import { hubUrl } from '../_shared/urls.ts';
+import { appUrl } from '../_shared/urls.ts';
 
 interface Payload {
   email: string;
@@ -79,8 +79,8 @@ Deno.serve(async (req) => {
 
     // New users go through /set-password first, then on to their destination.
     // Existing users (Resend path) already have a password — go straight there.
-    const newUserRedirectTo = hubUrl(hub.slug, `/set-password?next=${encodeURIComponent(finalDest)}`);
-    const existingUserRedirectTo = hubUrl(hub.slug, finalDest);
+    const newUserRedirectTo = appUrl(`/set-password?next=${encodeURIComponent(finalDest)}`);
+    const existingUserRedirectTo = appUrl(finalDest);
 
     // Primary path: Supabase invite flow.
     // New users → account created, Supabase-managed email sent.

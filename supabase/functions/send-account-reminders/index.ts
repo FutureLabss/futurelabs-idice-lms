@@ -3,7 +3,7 @@ import { loadHub } from "../_shared/hubInfo.ts";
 import { sendEmail } from "../_shared/email.ts";
 import { corsHeaders, preflight } from "../_shared/cors.ts";
 import { escapeHtml } from "../_shared/digestEmail.ts";
-import { hubUrl } from "../_shared/urls.ts";
+import { appUrl } from "../_shared/urls.ts";
 
 function signupEmail(hubName: string, name: string, signupUrl: string) {
   const hub = escapeHtml(hubName);
@@ -98,9 +98,9 @@ Deno.serve(async (req) => {
       const results = await Promise.all(batch.map(async ({ e, kind }) => {
         try {
           if (kind === "signup") {
-            await sendEmail(hub, { to: e.email, subject: `Complete your ${hub.name} account setup`, html: signupEmail(hub.name, e.full_name, hubUrl(hub.slug, `/students/${e.id}`)) });
+            await sendEmail(hub, { to: e.email, subject: `Complete your ${hub.name} account setup`, html: signupEmail(hub.name, e.full_name, appUrl(`/students/${e.id}`)) });
           } else {
-            await sendEmail(hub, { to: e.email, subject: `Please complete your ${hub.name} profile`, html: profileEmail(hub.name, e.full_name, hubUrl(hub.slug, "/profile")) });
+            await sendEmail(hub, { to: e.email, subject: `Please complete your ${hub.name} profile`, html: profileEmail(hub.name, e.full_name, appUrl("/profile")) });
           }
           return { ok: true as const, e, kind };
         } catch (err) {

@@ -7,12 +7,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
-import { usePublicHub, platformName } from '@/hubs/usePublicHub';
-import { hubUrl, rootUrl } from '@/hubs/resolveHub';
+import { usePublicHub } from '@/hubs/usePublicHub';
+import { appUrl } from '@/hubs/resolveHub';
 
-// The same page serves the root domain (sign in, then pick a hub) and every hub
-// host (that hub's name, its programmes for "register interest", and password
-// reset links back to that hub).
+// Sign in, "register interest" (the hub's programmes) and password reset.
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,8 +25,8 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { slug, displayName } = usePublicHub();
-  const nextPath = searchParams.get('next') || (slug ? '/' : '/hubs');
-  const title = displayName ?? platformName();
+  const nextPath = searchParams.get('next') || '/';
+  const title = displayName ?? 'Sign in';
 
   useEffect(() => {
     if (!isRegister || !slug || programs.length) return;
@@ -42,7 +40,7 @@ export default function LoginPage() {
     try {
       if (isForgot) {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: slug ? hubUrl(slug, '/reset-password') : rootUrl('/reset-password'),
+          redirectTo: appUrl('/reset-password'),
         });
         if (error) throw error;
         toast.success('Password reset email sent! Check your inbox.');

@@ -1,5 +1,5 @@
-// Public (signed-out) pages on a hub host: the hub's branding and settings,
-// resolved on the server from the slug via get_public_hub, never from a header.
+// Public (signed-out) pages: the hub's branding and settings, resolved on the
+// server from the configured slug via get_public_hub, never from a header.
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { resolveHub } from '@/hubs/resolveHub';
@@ -9,7 +9,7 @@ let publicHubId: string | null = null;
 
 /**
  * The first folder of every storage path (storage policies require "<hub_id>/…"):
- * the signed-in hub, else this host's hub for public pages (enrol, photos).
+ * the signed-in hub, else the app's hub for public pages (enrol, photos).
  */
 export function hubStorageFolder(): string {
   const id = getActiveHub() ?? publicHubId;
@@ -29,10 +29,9 @@ export interface PublicHub {
   paystack_public_key: string | null;
 }
 
-/** The hub of this host, for public pages. `hub` is null on the root domain or for an unknown slug. */
+/** The app's hub, for public pages. `hub` is null if the configured slug matches no open hub. */
 export function usePublicHub() {
-  const host = resolveHub();
-  const slug = host.kind === 'hub' ? host.slug : null;
+  const { slug } = resolveHub();
   const [hub, setHub] = useState<PublicHub | null>(null);
   const [loading, setLoading] = useState(!!slug);
 
@@ -51,7 +50,3 @@ export function usePublicHub() {
 
   return { slug, hub, loading, displayName: hub?.branding?.name || hub?.name || null };
 }
-
-/** Name of the platform itself (root domain pages); configured, never a hub's brand. */
-export const platformName = (): string =>
-  String(import.meta.env.VITE_PLATFORM_NAME ?? 'Learning Platform');

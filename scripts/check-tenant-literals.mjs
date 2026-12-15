@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Fails if a single-tenant literal appears in src/ or supabase/ (assumption #6).
+// Fails if a hard-coded money, locale, time zone or brand literal appears in src/ or
+// supabase/: those come from hub_settings (Admin → Settings).
 // Seed data, tests and this script are exempt.  Usage: node scripts/check-tenant-literals.mjs
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -18,10 +19,9 @@ const RULES = [
   { re: /₦/, why: 'currency symbol — use formatMoney()/useHubFormat()' },
   { re: /['"`]en-NG['"`]/, why: 'locale literal — use hub_settings.locale' },
   { re: /['"`]Africa\/Lagos['"`]/, why: 'time zone literal — use hub_settings.time_zone' },
-  { re: /FutureLabs/i, why: 'brand literal — use hub_settings.branding' },
-  { re: /00000000-0000-0000-0000-000000000001/, why: 'hard-coded FutureLabs hub id' },
+  { re: /FutureLabs/i, why: 'brand of the codebase this was copied from — use hub_settings.branding' },
   { re: /PAYSTACK_SECRET_KEY/, why: 'single Paystack secret — use ctx.secret("paystack_secret_key")' },
-  { re: /(superadmin|super_admin)[^\n]{0,40}@[\w.-]+\.\w+/i, why: 'hard-coded superadmin email — use platform_admins' },
+  { re: /(superadmin|super_admin)[^\n]{0,40}@[\w.-]+\.\w+/i, why: 'hard-coded superadmin email — use the owner role' },
 ];
 
 const hits = [];

@@ -1,48 +1,23 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { RESERVED_SUBDOMAINS, resolveHub } from '@/hubs/resolveHub';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { appUrl, hubSlug, resolveHub } from '@/hubs/resolveHub';
 
-const ROOT = 'lms.example.test';
+describe('resolveHub (single tenant)', () => {
+  afterEach(() => vi.unstubAllEnvs());
 
-describe('resolveHub', () => {
-  it('treats the root domain and www as the root', () => {
-    expect(resolveHub(ROOT, ROOT)).toEqual({ kind: 'root' });
-    expect(resolveHub(`www.${ROOT}`, ROOT)).toEqual({ kind: 'root' });
-    expect(resolveHub(`${ROOT}.`, ROOT)).toEqual({ kind: 'root' });
+  it('defaults to the idice hub', () => {
+    vi.stubEnv('VITE_HUB_SLUG', undefined as unknown as string);
+    expect(hubSlug()).toBe('idice');
+    expect(resolveHub()).toEqual({ kind: 'hub', slug: 'idice' });
   });
 
-  it('reads the hub slug from <slug>.<root>, case-insensitively', () => {
-    expect(resolveHub(`acme.${ROOT}`, ROOT)).toEqual({ kind: 'hub', slug: 'acme' });
-    expect(resolveHub(`Rhema-Hub.${ROOT}`, ROOT)).toEqual({ kind: 'hub', slug: 'rhema-hub' });
+  it('uses VITE_HUB_SLUG, trimmed and lower-cased', () => {
+    vi.stubEnv('VITE_HUB_SLUG', '  Other-Org ');
+    expect(resolveHub()).toEqual({ kind: 'hub', slug: 'other-org' });
   });
 
-  it('never treats a reserved sub-domain as a hub', () => {
-    for (const label of RESERVED_SUBDOMAINS.filter((l) => l !== 'www')) {
-      expect(resolveHub(`${label}.${ROOT}`, ROOT)).toEqual({ kind: 'unknown' });
-    }
-  });
-
-  it('rejects other domains, nested labels and malformed slugs', () => {
-    expect(resolveHub('evil.example.com', ROOT)).toEqual({ kind: 'unknown' });
-    expect(resolveHub(`a.b.${ROOT}`, ROOT)).toEqual({ kind: 'unknown' });
-    expect(resolveHub(`-bad.${ROOT}`, ROOT)).toEqual({ kind: 'unknown' });
-    expect(resolveHub(`x.${ROOT}`, ROOT)).toEqual({ kind: 'unknown' });   // slugs are 3+ characters
-    expect(resolveHub(`notreally${ROOT}`, ROOT)).toEqual({ kind: 'unknown' });
-  });
-
-  it('works for local development on <slug>.localhost', () => {
-    expect(resolveHub('localhost', 'localhost')).toEqual({ kind: 'root' });
-    expect(resolveHub('acme.localhost', 'localhost')).toEqual({ kind: 'hub', slug: 'acme' });
-  });
-});
-
-describe('RESERVED_SUBDOMAINS', () => {
-  it('is identical to the hubs.slug check in the database', () => {
-    const sql = readFileSync(
-      path.resolve(__dirname, '../../../supabase/migrations/20261110000016_reserved_hub_slugs.sql'), 'utf8');
-    const inArray = sql.slice(sql.indexOf('array['), sql.indexOf(']'));
-    const dbList = [...inArray.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);
-    expect([...dbList].sort()).toEqual([...RESERVED_SUBDOMAINS].sort());
+  it('builds absolute links on this origin', () => {
+    expect(appUrl('/certificate/ABC')).toBe(`${window.location.origin}/certificate/ABC`);
+    expect(appUrl('student')).toBe(`${window.location.origin}/student`);
+    expect(appUrl()).toBe(`${window.location.origin}/`);
   });
 });

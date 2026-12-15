@@ -6,6 +6,10 @@
 begin;
 select plan(9);
 
+-- The app's own hub (migration 20261211000001, Lagos time) would add its runs to
+-- every count below; this test is about the three hubs it creates.
+update hubs set status = 'suspended' where slug = 'idice';
+
 insert into hubs (id, slug, name, status) values
   ('aaaaaaaa-0000-0000-0000-000000000001', 'hub-lagos', 'Lagos hub', 'active'),
   ('bbbbbbbb-0000-0000-0000-000000000002', 'hub-ny', 'New York hub', 'active'),

@@ -7,7 +7,7 @@ import { loadHub, money, formatDate, type HubInfo } from "../_shared/hubInfo.ts"
 import { sendEmail } from "../_shared/email.ts";
 import { whatsappFor } from "../_shared/whatsapp.ts";
 import { corsHeaders, preflight } from "../_shared/cors.ts";
-import { hubUrl } from "../_shared/urls.ts";
+import { appUrl } from "../_shared/urls.ts";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -325,7 +325,7 @@ Deno.serve(async (req) => {
       enrollment_id: enrollment_id,
       invoice_id: invoice_id || null,
       // links always point at the enrollment's hub host
-      APP_URL: hubUrl(hub.slug, "/").replace(/\/$/, ""),
+      APP_URL: appUrl("/").replace(/\/$/, ""),
       ...extra,
       installment_amount: extra?.installment_amount ?? (nextDue ? Number(nextDue.amount) : null),
     };

@@ -1,37 +1,24 @@
-// Routes for subdomain tenancy. AppRoutes picks RootRoutes or HubRoutes from the
-// host (resolveHub). On a hub host, links are plain paths (/admin, /student/...);
-// moving to another hub or the root domain is window.location.assign(hubUrl|rootUrl).
-// There is never a /:hubSlug path prefix.
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+// Routes. Single tenant: one hub, one host, plain paths (/admin, /student/...).
+// Public pages (sign in, enrol, certificate, reconnect…) sit outside
+// <HubProvider>; everything else is inside it.
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { PlatformLayout } from '@/components/layout/PlatformLayout';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/lib/supabase';
 import { HubProvider, useHub, type HubRole } from '@/hubs/HubProvider';
-import { hubUrl, resolveHub, rootUrl } from '@/hubs/resolveHub';
 import { usePublicHub } from '@/hubs/usePublicHub';
 import { activeFormat, setActiveFormat } from '@/lib/hubFormat';
 
-// --- public / root pages ------------------------------------------------------
+// --- public pages -------------------------------------------------------------
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
 const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'));
 const SetPasswordPage = lazy(() => import('@/pages/auth/SetPasswordPage'));
-const RootLandingPage = lazy(() => import('@/pages/root/RootLandingPage'));
-const HubPickerPage = lazy(() => import('@/pages/root/HubPickerPage'));
 const ReconnectPage = lazy(() => import('@/pages/public/ReconnectPage'));
 const CertificatePage = lazy(() => import('@/pages/public/CertificatePage'));
 const EnrollPage = lazy(() => import('@/pages/public/EnrollPage'));
 const StudentSignupPage = lazy(() => import('@/pages/public/StudentSignupPage'));
 const AcceptInvitationPage = lazy(() => import('@/pages/public/AcceptInvitationPage'));
-const AcceptHubInvitationPage = lazy(() => import('@/pages/public/AcceptHubInvitationPage'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
-
-// --- platform admin (root domain) --------------------------------------------
-const HubsPage = lazy(() => import('@/pages/admin/HubsPage'));
-const PlatformJobsPage = lazy(() => import('@/pages/platform/PlatformJobsPage'));
-const PlatformAdminsPage = lazy(() => import('@/pages/platform/PlatformAdminsPage'));
-const PlatformAuditPage = lazy(() => import('@/pages/platform/PlatformAuditPage'));
 
 // --- hub pages ----------------------------------------------------------------
 const DropoutsPage = lazy(() => import('@/pages/admin/DropoutsPage'));
@@ -51,10 +38,10 @@ const OrganizationsPage = lazy(() => import('@/pages/admin/OrganizationsPage'));
 const CustomFieldsPage = lazy(() => import('@/pages/admin/CustomFieldsPage'));
 const NotificationsPage = lazy(() => import('@/pages/admin/NotificationsPage'));
 const ReportsPage = lazy(() => import('@/pages/admin/ReportsPage'));
-const PartnerReportPage = lazy(() => import('@/pages/admin/PartnerReportPage'));
 const AuditLogPage = lazy(() => import('@/pages/admin/AuditLogPage'));
 const ActivityReportPage = lazy(() => import('@/pages/admin/ActivityReportPage'));
 const ManageAdminsPage = lazy(() => import('@/pages/admin/ManageAdminsPage'));
+const SettingsPage = lazy(() => import('@/pages/admin/SettingsPage'));
 const PayrollPage = lazy(() => import('@/pages/admin/PayrollPage'));
 const OtherIncomePage = lazy(() => import('@/pages/admin/OtherIncomePage'));
 const ExpensesPage = lazy(() => import('@/pages/admin/ExpensesPage'));
@@ -99,97 +86,19 @@ export const PageSpinner = () => (
 );
 
 export function AppRoutes() {
-  const host = resolveHub();
-  if (host.kind === 'hub') return <HubFormatFromHost><HubRoutes /></HubFormatFromHost>;
-  if (host.kind === 'root') return <RootRoutes />;
-  return <UnknownHost />;
+  return <HubFormat><HubRoutes /></HubFormat>;
 }
 
-// Public pages on a hub host (enrol, certificate, reconnect…) format money and
-// dates in that hub's currency/locale before anyone signs in; HubProvider then
-// replaces this with the full settings.
-function HubFormatFromHost({ children }: { children: ReactNode }) {
+// Public pages (enrol, certificate, reconnect…) format money and dates in the
+// hub's currency/locale before anyone signs in; HubProvider then replaces this
+// with the full settings.
+function HubFormat({ children }: { children: ReactNode }) {
   const { hub, loading } = usePublicHub();
   if (loading) return <PageSpinner />;
   if (hub && !activeFormat()) setActiveFormat(hub);
   return <>{children}</>;
 }
 
-function UnknownHost() {
-  useEffect(() => { window.location.assign(rootUrl('/')); }, []);
-  return <PageSpinner />;
-}
-
-// =============================================================================
-// Root domain: landing, /login, /hubs, /platform/*, old-URL redirect
-// =============================================================================
-function RootRoutes() {
-  return (
-    <Suspense fallback={<PageSpinner />}>
-      <Routes>
-        <Route path="/" element={<RootLandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/set-password" element={<SetPasswordPage />} />
-        <Route path="/hubs" element={<HubPickerPage />} />
-        <Route path="/platform" element={<RequirePlatformAdmin />}>
-          <Route element={<PlatformLayout />}>
-            <Route index element={<Navigate to="hubs" replace />} />
-            <Route path="hubs" element={<HubsPage />} />
-            <Route path="jobs" element={<PlatformJobsPage />} />
-            <Route path="admins" element={<PlatformAdminsPage />} />
-            <Route path="audit" element={<PlatformAuditPage />} />
-          </Route>
-        </Route>
-        {/* links printed or emailed before hub hosts existed; each resolves its hub from the code/token */}
-        <Route path="/certificate/:code" element={<CertificatePage />} />
-        <Route path="/reconnect/:token" element={<ReconnectPage />} />
-        <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
-        <Route path="/accept-hub-invitation" element={<AcceptHubInvitationPage />} />
-        <Route path="*" element={<LegacyRedirect />} />
-      </Routes>
-    </Suspense>
-  );
-}
-
-function RequirePlatformAdmin() {
-  const { user, loading } = useAuth();
-  const [ok, setOk] = useState<boolean | null>(null);
-  useEffect(() => {
-    if (!user) return;
-    supabase.rpc('is_platform_admin').then(({ data }) => setOk(!!data));
-  }, [user]);
-  if (loading) return <PageSpinner />;
-  if (!user) return <Navigate to="/login?next=/platform" replace />;
-  if (ok === null) return <PageSpinner />;
-  return ok ? <Outlet /> : <Navigate to="/hubs" replace />;
-}
-
-// Old bookmarks (/admin/finance, /student/...) on the root domain: the person's
-// only hub, else the hub picker. Signed out: sign in first, then come back here.
-function LegacyRedirect() {
-  const { user, loading } = useAuth();
-  const location = useLocation();
-  const path = location.pathname + location.search;
-
-  useEffect(() => {
-    if (loading || !user) return;
-    Promise.all([supabase.rpc('get_my_hubs'), supabase.rpc('is_platform_admin')]).then(([h, p]) => {
-      const hubs = (h.data as Array<{ slug: string }> | null) ?? [];
-      if (hubs.length === 1 && !p.data) window.location.assign(hubUrl(hubs[0].slug, path));
-      else window.location.assign(rootUrl('/hubs'));
-    });
-  }, [loading, user, path]);
-
-  if (loading) return <PageSpinner />;
-  if (!user) return <Navigate to={`/login?next=${encodeURIComponent(path)}`} replace />;
-  return <PageSpinner />;
-}
-
-// =============================================================================
-// Hub host: public pages resolve the hub on the server (get_public_hub(slug) or
-// the token); everything else is inside <HubProvider>.
-// =============================================================================
 function HubRoutes() {
   return (
     <Suspense fallback={<PageSpinner />}>
@@ -201,7 +110,6 @@ function HubRoutes() {
         <Route path="/students/:id" element={<StudentSignupPage />} />
         <Route path="/enroll/complete/:id" element={<LegacyEnrollRedirect />} />
         <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
-        <Route path="/accept-hub-invitation" element={<AcceptHubInvitationPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/set-password" element={<SetPasswordPage />} />
         <Route path="/*" element={<HubApp />} />
@@ -215,7 +123,7 @@ function LegacyEnrollRedirect() {
   return <Navigate to={`/students/${id}`} replace />;
 }
 
-/** Where each role lands on a hub host */
+/** Where each role lands */
 function roleHome(hasRole: (...r: HubRole[]) => boolean): string {
   if (hasRole('owner', 'admin')) return '/admin';
   if (hasRole('manager')) return '/admin/classrooms';
@@ -307,10 +215,10 @@ function HubAppRoutes() {
               <Route path="/admin/custom-fields" element={<CustomFieldsPage />} />
               <Route path="/admin/notifications" element={<NotificationsPage />} />
               <Route path="/admin/reports" element={<ReportsPage />} />
-              <Route path="/admin/reports/pind" element={<PartnerReportPage />} />
               <Route path="/admin/audit-logs" element={<AuditLogPage />} />
               <Route path="/admin/activity" element={<ActivityReportPage />} />
               <Route path="/admin/manage-admins" element={<ManageAdminsPage />} />
+              <Route path="/admin/settings" element={<SettingsPage />} />
               <Route path="/admin/payroll" element={<PayrollPage />} />
               <Route path="/admin/other-income" element={<OtherIncomePage />} />
               <Route path="/admin/expenses" element={<ExpensesPage />} />

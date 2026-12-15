@@ -2,8 +2,8 @@
 -- Bank reconciliation (module 2): a statement lands only in the hub that owns the
 -- account; refs are unique per (hub, account); candidates come only from the
 -- current hub, are never already matched, and are for owners/admins only;
--- evidence cannot cross hubs. Reconciliation is a per-hub switch only a platform
--- admin flips: with it off the hub sees no ledger and the RPCs refuse.
+-- evidence cannot cross hubs. Reconciliation is a per-hub switch only the owner
+-- flips (admins cannot): with it off the hub sees no ledger and the RPCs refuse.
 -- (confirm_bank_match's success path writes audit_logs: tested in module 8.)
 -- =============================================================================
 begin;
@@ -141,15 +141,15 @@ select is((select count(*)::int from suggest_bank_matches('b0000000-0000-0000-00
 select throws_ok(format($$select confirm_bank_match(%L, %L)$$, 'b0000000-0000-0000-000b-000000000001', :tb1),
                  'P0001', 'Bank reconciliation is not enabled for this hub',
                  'with reconciliation off, a match cannot be confirmed');
-select throws_ok(format($$update hub_settings set bank_reconciliation_enabled = true where hub_id = %L$$, :hub_b),
-                 'P0001', 'Only a platform admin can switch bank reconciliation on or off',
-                 'a hub owner cannot switch reconciliation on');
+select pg_temp.act_as(:admin_a, :hub_a);
+select throws_ok(format($$update hub_settings set bank_reconciliation_enabled = false where hub_id = %L$$, :hub_a),
+                 'P0001', 'Only the owner can switch bank reconciliation on or off',
+                 'a hub admin (not the owner) cannot switch reconciliation');
 
-select pg_temp.act_as(:platform, :hub_b);
-update hub_settings set bank_reconciliation_enabled = true where hub_id = :hub_b;
 select pg_temp.act_as(:admin_b, :hub_b);
+update hub_settings set bank_reconciliation_enabled = true where hub_id = :hub_b;
 select is((select count(*)::int from bank_transactions), 1,
-          'once a platform admin switches it on, the hub sees its own ledger');
+          'once the owner switches it on, the hub sees its own ledger');
 select pg_temp.act_as(:admin_a, :hub_a);
 select lives_ok($$update hub_settings set currency = 'NGN'$$,
                 'owners/admins still update the rest of their settings');

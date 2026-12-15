@@ -3,10 +3,9 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import { resolveHub, hubUrl, rootUrl } from '@/hubs/resolveHub';
+import { appUrl } from '@/hubs/resolveHub';
 
-// Sign-ins are recorded in the hub of the host they happen on (the audit trigger
-// takes the request's hub); on the root domain there is no hub, so nothing is logged.
+// Sign-ins are recorded in the hub (the audit trigger takes the request's hub).
 function logAuthEvent(action: 'user_login' | 'user_logout', userId: string, email?: string) {
   supabase.from('audit_logs').insert({
     user_id: userId,
@@ -69,15 +68,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error as Error | null };
   };
 
-  // The confirmation link brings the person back to the host they signed up on.
+  // The confirmation link brings the person back to the app.
   const signUp = async (email: string, password: string, fullName: string) => {
-    const host = resolveHub();
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: { full_name: fullName },
-        emailRedirectTo: host.kind === 'hub' ? hubUrl(host.slug, '/') : rootUrl('/hubs'),
+        emailRedirectTo: appUrl('/'),
       },
     });
     return { error: error as Error | null };

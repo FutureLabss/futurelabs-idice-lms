@@ -1,14 +1,15 @@
-// HubProvider: the hub of this tab comes from the host name (<slug>.<root>),
-// confirmed against the caller's own hubs (get_my_hubs). It points the Supabase
-// client at that hub (x-hub-id), loads the caller's roles there and the hub's
-// settings. useAuth() keeps the user; useHub() returns { hub, roles, settings }.
-// A host that is not one of the caller's hubs sends them to the root hub picker.
+// HubProvider: the app serves one hub (VITE_HUB_SLUG), confirmed against the
+// caller's own memberships (get_my_hubs). It points the Supabase client at that
+// hub (x-hub-id), loads the caller's roles there and the hub's settings.
+// useAuth() keeps the user; useHub() returns { hub, roles, settings }.
+// A signed-in user with no active membership sees a "no access" screen.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { supabase, setActiveHub } from '@/integrations/supabase/client';
 import { setActiveFormat } from '@/lib/hubFormat';
 import { useAuth } from '@/hooks/useAuth';
-import { resolveHub, rootUrl } from '@/hubs/resolveHub';
+import { resolveHub } from '@/hubs/resolveHub';
+import { Button } from '@/components/ui/button';
 
 export type HubRole =
   | 'owner' | 'admin' | 'manager' | 'staff' | 'marketing' | 'student' | 'sponsor';
@@ -36,7 +37,7 @@ export interface HubSettings {
   escalation_steps: number[];
   escalation_repeat_days: number | null;
   dropout_days: number;
-  /** platform-admin switch: bank statement import and matching for this hub */
+  /** owner switch: bank statement import and matching */
   bank_reconciliation_enabled: boolean;
 }
 
@@ -44,11 +45,8 @@ interface HubContextValue {
   hub: Hub;
   roles: HubRole[];
   settings: HubSettings;
-  isPlatformAdmin: boolean;
-  /** true if the caller holds any of the given roles in this hub (platform admins hold all) */
+  /** true if the caller holds any of the given roles in the hub */
   hasRole: (...r: HubRole[]) => boolean;
-  /** every hub the caller can open, for the hub switcher */
-  myHubs: Array<Hub & { roles: HubRole[] }>;
 }
 
 const HubContext = createContext<HubContextValue | null>(null);
@@ -67,8 +65,7 @@ const Spinner = () => (
 export function HubProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const [state, setState] = useState<State>({ kind: 'loading' });
-  const host = resolveHub();
-  const slug = host.kind === 'hub' ? host.slug : null;
+  const { slug } = resolveHub();
 
   useEffect(() => {
     if (authLoading || !user) return;
@@ -77,35 +74,25 @@ export function HubProvider({ children }: { children: ReactNode }) {
     setActiveHub(null);
 
     (async () => {
-      const [{ data: hubs, error }, { data: platform }] = await Promise.all([
-        supabase.rpc('get_my_hubs'),
-        supabase.rpc('is_platform_admin'),
-      ]);
+      const { data: hubs, error } = await supabase.rpc('get_my_hubs');
       if (cancelled) return;
-      if (error || !hubs || !slug) return setState({ kind: 'not-found' });
+      const row = (hubs ?? []).find((h) => h.slug === slug);
+      if (error || !row || !(row.roles ?? []).length) return setState({ kind: 'not-found' });
 
-      const myHubs = hubs.map((h) => ({
-        id: h.hub_id, slug: h.slug, name: h.name,
-        status: h.status as Hub['status'],
-        roles: (h.roles ?? []) as HubRole[],
-      }));
-      const match = myHubs.find((h) => h.slug === slug);
-      if (!match) return setState({ kind: 'not-found' });
-
-      setActiveHub(match.id);   // every call from this tab now carries x-hub-id
+      setActiveHub(row.hub_id);   // every call now carries x-hub-id
       const { data: settings, error: sErr } = await supabase.rpc('get_hub_settings');
       if (cancelled) return;
       if (sErr || !settings) return setState({ kind: 'not-found' });
 
-      const { roles, ...hub } = match;
-      const isPlatformAdmin = !!platform;
+      const roles = (row.roles ?? []) as HubRole[];
+      const hub: Hub = { id: row.hub_id, slug: row.slug, name: row.name, status: row.status as Hub['status'] };
       setActiveFormat(settings as unknown as HubSettings);
       setState({
         kind: 'ready',
         value: {
-          hub, roles, myHubs, isPlatformAdmin,
+          hub, roles,
           settings: settings as unknown as HubSettings,
-          hasRole: (...r) => isPlatformAdmin || r.some((x) => roles.includes(x)),
+          hasRole: (...r) => r.some((x) => roles.includes(x)),
         },
       });
     })();
@@ -113,23 +100,34 @@ export function HubProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true; };
   }, [slug, user?.id, authLoading]);
 
-  useEffect(() => {
-    if (state.kind === 'not-found') window.location.assign(rootUrl('/hubs'));
-  }, [state.kind]);
-
   if (authLoading) return <Spinner />;
   if (!user) return <Navigate to="/login" replace />;
+  if (state.kind === 'not-found') return <NoAccess />;
   if (state.kind !== 'ready') return <Spinner />;
   return <HubContext.Provider value={state.value}>{children}</HubContext.Provider>;
 }
 
+function NoAccess() {
+  const { user, signOut } = useAuth();
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
+      <h1 className="text-xl font-semibold">No access yet</h1>
+      <p className="max-w-sm text-sm text-muted-foreground">
+        {user?.email} is signed in but has not been given access to this learning platform.
+        Ask an administrator to invite you, then sign in again.
+      </p>
+      <Button variant="outline" onClick={() => signOut()}>Sign out</Button>
+    </div>
+  );
+}
+
 export function useHub(): HubContextValue {
   const ctx = useContext(HubContext);
-  if (!ctx) throw new Error('useHub() must be used inside <HubProvider> (a hub host)');
+  if (!ctx) throw new Error('useHub() must be used inside <HubProvider>');
   return ctx;
 }
 
-/** useHub() when inside a hub, null on the root domain / public pages */
+/** useHub() when signed in to the hub, null on public pages */
 export function useOptionalHub(): HubContextValue | null {
   return useContext(HubContext);
 }

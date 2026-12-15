@@ -1,5 +1,5 @@
-// The hub every component test runs in: the first tenant's settings (NGN, en-NG,
-// Africa/Lagos), so existing expectations such as "₦50,000" and "25/10/2026" hold.
+// The hub every component test runs in (NGN, en-NG, Africa/Lagos), so
+// expectations such as "₦50,000" and "25/10/2026" hold.
 // Tests change roles with setTestHubRoles('owner') etc.
 import type { HubRole, HubSettings } from '@/hubs/HubProvider';
 
@@ -16,7 +16,6 @@ export const testHubSettings = {
 export const testHub = {
   hub: { id: testHubSettings.hub_id, slug: 'futurelabs', name: 'FutureLabs', status: 'active' as const },
   roles: ['admin'] as HubRole[],
-  isPlatformAdmin: false,
 };
 
 export function setTestHubRoles(...roles: HubRole[]) { testHub.roles = roles; }
@@ -26,8 +25,6 @@ export function testHubValue() {
     hub: testHub.hub,
     roles: testHub.roles,
     settings: testHubSettings,
-    isPlatformAdmin: testHub.isPlatformAdmin,
-    hasRole: (...r: HubRole[]) => testHub.isPlatformAdmin || r.some((x) => testHub.roles.includes(x)),
-    myHubs: [{ ...testHub.hub, roles: testHub.roles }],
+    hasRole: (...r: HubRole[]) => r.some((x) => testHub.roles.includes(x)),
   };
 }

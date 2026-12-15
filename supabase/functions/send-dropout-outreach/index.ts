@@ -4,7 +4,7 @@ import { isCron, forEachActiveHub, hubLocalHour } from '../_shared/hub.ts';
 import { formatDate, type HubInfo } from '../_shared/hubInfo.ts';
 import { sendEmail } from '../_shared/email.ts';
 import { whatsappFor } from '../_shared/whatsapp.ts';
-import { hubUrl } from '../_shared/urls.ts';
+import { appUrl } from '../_shared/urls.ts';
 
 // Daily (cron, x-cron-secret): asks students who stopped coming to choose between
 // rejoining the next cohort and withdrawing. One message when detect_dropouts opens
@@ -33,7 +33,7 @@ interface Outreach {
 function compose(o: Outreach, hubInfo: HubInfo) {
   const hub = o.hub_name || hubInfo.name;
   const name = firstName(o.full_name);
-  const link = hubUrl(hubInfo.slug, `/reconnect/${o.token}`);
+  const link = appUrl(`/reconnect/${o.token}`);
   const accent = hubInfo.primary_color || '#4f46e5';
   const next = o.next_cohort_label
     ? `the next ${o.program_name} cohort${o.next_cohort_start ? `, starting ${formatDate(o.next_cohort_start, hubInfo, { day: 'numeric', month: 'long' })}` : ''}`

@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useHub } from '@/hubs/HubProvider';
-import { hubUrl } from '@/hubs/resolveHub';
+import { appUrl } from '@/hubs/resolveHub';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { CustomFieldsForm } from '@/components/enrollment/CustomFieldsForm';
@@ -30,7 +30,7 @@ export default function EnrollmentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const certificates = useCertificates(id ? [id] : []);
   const navigate = useNavigate();
-  const { hub, hasRole, isPlatformAdmin } = useHub();
+  const { hasRole } = useHub();
   const isOwner = hasRole('owner');
   const queryClient = useQueryClient();
   const [verifying, setVerifying] = useState(false);
@@ -115,7 +115,7 @@ export default function EnrollmentDetailPage() {
     }
   };
 
-  const setupLink = hubUrl(hub.slug, `/students/${id}`);
+  const setupLink = appUrl(`/students/${id}`);
 
   const handleSendSetupLink = async () => {
     setSendingSetup(true);
@@ -372,7 +372,7 @@ export default function EnrollmentDetailPage() {
                 <Pencil className="h-4 w-4 mr-2" /> Edit Student
               </Button>
             )}
-            {isPlatformAdmin && enrollment?.user_id && (
+            {hasRole('owner') && enrollment?.user_id && (
               <Button variant="outline" onClick={handlePreview} disabled={previewing}>
                 <Eye className="h-4 w-4 mr-2" />
                 {previewing ? 'Generating...' : 'Preview as Student'}
