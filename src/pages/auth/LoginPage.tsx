@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import { usePublicHub } from '@/hubs/usePublicHub';
 import { appUrl } from '@/hubs/resolveHub';
+import { AppLogo } from '@/components/shared/AppLogo';
 
 // Sign in, "register interest" (the hub's programmes) and password reset.
 export default function LoginPage() {
@@ -79,7 +80,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-md animate-fade-in">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-heading font-bold tracking-tight text-primary">{title}</h1>
+          <h1><AppLogo className="mx-auto h-12" /><span className="sr-only">{title}</span></h1>
           <p className="text-muted-foreground mt-2">Invoicing & Enrollment System</p>
         </div>
 

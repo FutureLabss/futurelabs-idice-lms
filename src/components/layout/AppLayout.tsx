@@ -5,6 +5,7 @@ import { NotificationBell } from './NotificationBell';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
+import { AppLogo } from '@/components/shared/AppLogo';
 
 
 export function AppLayout() {
@@ -37,9 +38,7 @@ export function AppLayout() {
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <h1 className="font-heading text-lg font-bold tracking-tight">
-            <span className="text-primary">Future</span>Labs
-          </h1>
+          <AppLogo className="h-6" />
           <NotificationBell className="ml-auto" />
         </header>
 

@@ -39,6 +39,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { NotificationBell } from './NotificationBell';
+import { AppLogo } from '@/components/shared/AppLogo';
 import { useQuery } from '@tanstack/react-query';
 
 
@@ -151,7 +152,7 @@ export function AppSidebar({ variant = 'desktop', onNavigate }: AppSidebarProps)
     <Wrapper className={containerClass}>
       <div className="px-6 py-6 border-b border-sidebar-border">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="font-heading text-xl font-bold tracking-tight truncate">{brandName}</h1>
+          <h1 className="min-w-0"><AppLogo /><span className="sr-only">{brandName}</span></h1>
           {variant === 'desktop' && <NotificationBell className="-mr-2 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />}
         </div>
         <p className="text-xs text-sidebar-foreground/60 mt-1">
