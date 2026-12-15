@@ -1,0 +1,37 @@
+name: Tenant isolation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: No single-tenant literals (₦, en-NG, Africa/Lagos, FutureLabs, hub UUID…)
+        run: node scripts/check-tenant-literals.mjs
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start Supabase and apply every migration from scratch
+        run: |
+          supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector
+          supabase db reset
+
+      - name: Catalogue check, cross-hub matrix, planning-time guard (pgTAP)
+        run: supabase test db
+
+      - name: Unit tests
+        run: |
+          npm ci
+          npx vitest run

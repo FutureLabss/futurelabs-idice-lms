@@ -1,0 +1,47 @@
+project_id = "futurelabs-lms-mt"
+
+[functions.send-notification]
+verify_jwt = false  # called server-to-server from other edge functions without user JWTs
+
+[functions.check-due-reminders]
+verify_jwt = false  # cron-style invocation by scheduler — no user auth context
+
+[functions.superadmin-daily-brief]
+verify_jwt = false  # cron-style invocation by scheduler — no user auth context
+
+[functions.paystack-verify]
+verify_jwt = false  # receives webhook POST from Paystack servers, no JWT supplied
+
+[functions.capture-lead]
+verify_jwt = false  # public lead capture endpoint uses service-role access internally
+
+[functions.process-marketing-campaigns]
+verify_jwt = false  # scheduled invocation authenticates with the CRM cron secret
+
+[functions.process-lead-follow-ups]
+verify_jwt = false  # scheduled invocation authenticates with the CRM cron secret
+
+[functions.unsubscribe-lead]
+verify_jwt = false  # public unsubscribe links are protected by signed tokens
+
+[functions.resend-marketing-webhook]
+verify_jwt = false  # Resend webhook requests are verified with their signing secret
+
+[functions.calendar-feed]
+verify_jwt = false  # polled by Google/Apple/Outlook calendar apps; authenticated by the per-user feed token
+
+[functions.send-weekly-digest]
+verify_jwt = false  # 10-minute cron authenticates with the CRM cron secret; admin calls are checked in the function
+
+[functions.send-onboarding-emails]
+verify_jwt = false  # same as send-weekly-digest: cron secret or an admin JWT checked in the function
+
+[functions.email-unsubscribe]
+verify_jwt = false  # public unsubscribe links are protected by signed tokens
+
+[functions.send-certificate-email]
+verify_jwt = true
+
+
+[functions.send-dropout-outreach]
+verify_jwt = false  # daily cron, authenticated with the CRM cron secret
