@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
 import { AppLogo } from '@/components/shared/AppLogo';
 import { PrivacyConsentGate } from '@/components/privacy/PrivacyConsentGate';
+import { BeforeYouStartPrompt } from '@/components/intake/BeforeYouStartPrompt';
 
 
 export function AppLayout() {
@@ -44,6 +45,7 @@ export function AppLayout() {
         </header>
 
         <div className="p-4 sm:p-6 lg:p-8 max-w-7xl">
+          <BeforeYouStartPrompt />
           <Outlet />
         </div>
         <PrivacyConsentGate />

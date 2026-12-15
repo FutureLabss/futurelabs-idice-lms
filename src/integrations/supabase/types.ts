@@ -2144,6 +2144,17 @@ isOneToOne: true
                     "assess_from"?: string | null,"created_at"?: string,"data_mb"?: number,"description"?: string | null,"hub_id"?: string,"id"?: string,"min_assignments_submitted"?: number | null,"min_attendance_pct"?: number | null,"min_classes_attended"?: number | null,"position"?: number,"requires_capstone"?: boolean,"session_id"?: string,"title"?: string,"unit_cost"?: number | null,"updated_at"?: string
                   }
                   Relationships: []
+                },"learner_intake": {
+                  Row: {
+                    "age_group": string | null,"answered_at": string | null,"class_times": string[],"created_at": string,"disability": string | null,"disability_consent_at": string | null,"disability_support": string | null,"evening_power": string | null,"gender": string | null,"hub_id": string,"id": string,"internet_access": string | null,"main_device": string | null,"other_barriers": string | null,"skipped_at": string | null,"state": string | null,"updated_at": string,"user_id": string,"weekly_data_spend": string | null
+                  }
+                  Insert: {
+                    "age_group"?: string | null,"answered_at"?: string | null,"class_times"?: string[],"created_at"?: string,"disability"?: string | null,"disability_consent_at"?: string | null,"disability_support"?: string | null,"evening_power"?: string | null,"gender"?: string | null,"hub_id"?: string,"id"?: string,"internet_access"?: string | null,"main_device"?: string | null,"other_barriers"?: string | null,"skipped_at"?: string | null,"state"?: string | null,"updated_at"?: string,"user_id"?: string,"weekly_data_spend"?: string | null
+                  }
+                  Update: {
+                    "age_group"?: string | null,"answered_at"?: string | null,"class_times"?: string[],"created_at"?: string,"disability"?: string | null,"disability_consent_at"?: string | null,"disability_support"?: string | null,"evening_power"?: string | null,"gender"?: string | null,"hub_id"?: string,"id"?: string,"internet_access"?: string | null,"main_device"?: string | null,"other_barriers"?: string | null,"skipped_at"?: string | null,"state"?: string | null,"updated_at"?: string,"user_id"?: string,"weekly_data_spend"?: string | null
+                  }
+                  Relationships: []
                 },"leaderboard_preferences": {
                   Row: {
                     "hidden": boolean,"hub_id": string,"id": string,"updated_at": string,"user_id": string

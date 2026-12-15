@@ -19,6 +19,7 @@ const EnrollPage = lazy(() => import('@/pages/public/EnrollPage'));
 const SessionsPage = lazy(() => import('@/pages/admin/SessionsPage'));
 const DataSupportPage = lazy(() => import('@/pages/admin/DataSupportPage'));
 const BarriersPage = lazy(() => import('@/pages/admin/BarriersPage'));
+const BeforeYouStartSummaryPage = lazy(() => import('@/pages/admin/BeforeYouStartSummaryPage'));
 const PrivacyPage = lazy(() => import('@/pages/public/PrivacyPage'));
 const ReportConcernPage = lazy(() => import('@/pages/shared/ReportConcernPage'));
 const SafeguardingCasesPage = lazy(() => import('@/pages/shared/SafeguardingCasesPage'));
@@ -81,6 +82,7 @@ const StudentClassroomsPage = lazy(() => import('@/pages/student/StudentClassroo
 const StudentClassroomPage = lazy(() => import('@/pages/student/StudentClassroomPage'));
 const StudentDataSupportPage = lazy(() => import('@/pages/student/StudentDataSupportPage'));
 const StudentBarriersPage = lazy(() => import('@/pages/student/StudentBarriersPage'));
+const BeforeYouStartPage = lazy(() => import('@/pages/student/BeforeYouStartPage'));
 const OrgDashboard = lazy(() => import('@/pages/org/OrgDashboard'));
 const OrgEnrollmentsPage = lazy(() => import('@/pages/org/OrgEnrollmentsPage'));
 const OrgReportsPage = lazy(() => import('@/pages/org/OrgReportsPage'));
@@ -247,6 +249,7 @@ function HubAppRoutes() {
               <Route path="/admin/sessions" element={<SessionsPage />} />
               <Route path="/admin/data-support" element={<DataSupportPage />} />
               <Route path="/admin/barriers" element={<BarriersPage />} />
+              <Route path="/admin/before-you-start" element={<BeforeYouStartSummaryPage />} />
               <Route path="/admin/staff-invitations" element={<StaffInvitationsAdminPage />} />
             </Route>
 
@@ -274,6 +277,7 @@ function HubAppRoutes() {
             <Route path="/student/classrooms/:id" element={<StudentClassroomPage />} />
             <Route path="/student/data-support" element={<StudentDataSupportPage />} />
             <Route path="/student/barriers" element={<StudentBarriersPage />} />
+            <Route path="/student/before-you-start" element={<BeforeYouStartPage />} />
 
             {/* Sponsor organisations */}
             <Route path="/org" element={<OrgDashboard />} />
