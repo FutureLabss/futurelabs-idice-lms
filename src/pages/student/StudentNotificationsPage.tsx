@@ -17,6 +17,7 @@ const TYPE_COLOURS: Record<string, string> = {
   schedule: 'border-primary/30 text-primary bg-primary/10',
   schedule_changed: 'border-warning/30 text-warning bg-warning/10',
   schedule_cancelled: 'border-destructive/30 text-destructive bg-destructive/10',
+  recording: 'border-primary/30 text-primary bg-primary/10',
   cohort_schedule_setup: 'border-warning/30 text-warning bg-warning/10',
   cohort_schedule_missing: 'border-destructive/30 text-destructive bg-destructive/10',
   assignment: 'border-primary/30 text-primary bg-primary/10',

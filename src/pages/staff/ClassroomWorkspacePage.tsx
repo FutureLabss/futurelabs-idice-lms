@@ -7,7 +7,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAttendance, useAttendanceSession } from '@/hooks/useAttendance';
 import { useAssignments, useSubmissions } from '@/hooks/useAssignments';
 import { useClassroomCohorts } from '@/hooks/useClassroom';
-import { useSchedules } from '@/hooks/useSchedules';
+import { useSchedules, canHaveRecording, type Schedule } from '@/hooks/useSchedules';
+import RecordingDialog, { RecordingButton } from '@/components/schedule/RecordingDialog';
 import { useSchedulePermissions } from '@/hooks/useSchedulePermissions';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -41,7 +42,7 @@ import { downloadICS } from '@/lib/ics';
 import { StudentRiskPanel } from '@/components/classroom/StudentRiskPanel';
 import { useCertificates } from '@/hooks/useCertificates';
 import { CertificateAction } from '@/components/certificates/CertificateAction';
-import { hubLocale } from '@/lib/hubFormat';
+import { hubLocale, hubToday } from '@/lib/hubFormat';
 
 const STATUS_COLOURS: Record<string, string> = {
   upcoming: 'bg-blue-500/15 text-blue-600 border-blue-500/30',
@@ -313,7 +314,8 @@ export default function ClassroomWorkspacePage() {
   const { sessions, generateSession, closeSession, regenerateCode } = useAttendance(id!);
   const { assignments, createAssignment, updateAssignment, publishAssignment, deleteAssignment } = useAssignments(id!);
   const { cohorts, refetch: refetchCohorts, createCohort, updateCohort } = useClassroomCohorts(id!);
-  const { schedules, createSchedule, updateSchedule, deleteSchedule, notifySchedule } = useSchedules(id!);
+  const { schedules, createSchedule, updateSchedule, deleteSchedule, notifySchedule, saveRecording } = useSchedules(id!);
+  const [recordingFor, setRecordingFor] = useState<Schedule | null>(null);
   const schedulePerms = useSchedulePermissions(id);
 
   // Attendance state
@@ -694,6 +696,9 @@ export default function ClassroomWorkspacePage() {
     { key: 'time', header: 'Time', render: (r: any) => `${r.start_time} – ${r.end_time}` },
     { key: 'instructor', header: 'Instructor', render: (r: any) => r.staff?.full_name || '—' },
     { key: 'cohort', header: 'Cohort', render: (r: any) => r.cohorts?.cohort_label || 'All' },
+    { key: 'recording', header: 'Recording', render: (r: Schedule) => r.recording_url
+      ? <a href={r.recording_url} target="_blank" rel="noreferrer" className="text-sm text-primary hover:underline">Watch</a>
+      : <span className="text-muted-foreground">—</span> },
     { key: 'status', header: 'Status', render: (r: any) => (
       <Badge variant="outline" className={`capitalize ${STATUS_COLOURS[r.status] || ''}`}>{r.status}</Badge>
     )},
@@ -730,6 +735,7 @@ export default function ClassroomWorkspacePage() {
         </Button>
         {schedulePerms.canSchedule(r.cohort_id) && (
           <>
+            {canHaveRecording(r, hubToday()) && <RecordingButton schedule={r} onClick={() => setRecordingFor(r)} />}
             <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => handleOpenScheduleEdit(r)} title="Edit">
               <Pencil className="h-4 w-4" />
             </Button>
@@ -1039,6 +1045,7 @@ export default function ClassroomWorkspacePage() {
 
         {/* SCHEDULE */}
         <TabsContent value="schedule">
+          <RecordingDialog schedule={recordingFor} onClose={() => setRecordingFor(null)} onSave={saveRecording} />
           <div className="flex justify-between items-center mb-4">
             <h3 className="font-semibold">Schedule</h3>
             <Dialog open={scheduleOpen} onOpenChange={setScheduleOpen}>

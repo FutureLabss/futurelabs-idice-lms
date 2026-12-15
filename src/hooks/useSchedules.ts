@@ -19,13 +19,20 @@ export interface Schedule {
   meeting_link: string | null;
   status: 'scheduled' | 'completed' | 'cancelled';
   created_at: string;
+  recording_url?: string | null;
+  recording_note?: string | null;
+  recording_added_at?: string | null;
+  /** From get_classroom_schedules, for the caller: attendance was taken for this class. */
+  attendance_taken?: boolean;
+  /** From get_classroom_schedules: the caller was marked present or late. */
+  i_attended?: boolean;
   lessons?: { title: string; units?: { title: string } | null } | null;
   modules?: { title: string } | null;
   cohorts?: { cohort_label: string } | null;
   staff?: { full_name: string } | null;
 }
 
-export const SCHEDULE_COLUMNS = 'id, classroom_id, cohort_id, lesson_id, module_id, instructor_id, title, scheduled_date, start_time, end_time, location, meeting_link, status, created_at';
+export const SCHEDULE_COLUMNS = 'id, classroom_id, cohort_id, lesson_id, module_id, instructor_id, title, scheduled_date, start_time, end_time, location, meeting_link, status, created_at, recording_url, recording_note, recording_added_at';
 
 export async function enrichSchedules(rows: any[]): Promise<Schedule[]> {
   if (!rows.length) return [];
@@ -165,9 +172,33 @@ export function useSchedules(classroomId: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['schedules', classroomId] }),
   });
 
+  const recordingMutation = useMutation({
+    mutationFn: async ({ id, url, note }: { id: string; url: string | null; note: string | null }) => {
+      const { error } = await supabase.from('schedules')
+        .update({ recording_url: url, recording_note: url ? note : null })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['schedules', classroomId] }),
+  });
+
   const createSchedule = (payload: Parameters<typeof createMutation.mutateAsync>[0]) => createMutation.mutateAsync(payload);
   const updateSchedule = (id: string, patch: Partial<Omit<Schedule, 'id' | 'classroom_id' | 'created_at'>>) => updateMutation.mutateAsync({ id, patch });
   const deleteSchedule = (id: string) => deleteMutation.mutateAsync(id);
+  const saveRecording = (id: string, url: string | null, note: string | null) => recordingMutation.mutateAsync({ id, url, note });
 
-  return { schedules, loading, refetch, createSchedule, updateSchedule, deleteSchedule, notifySchedule: (schedule: Schedule) => notifySchedule(schedule, classroomId) };
+  return { schedules, loading, refetch, createSchedule, updateSchedule, deleteSchedule, saveRecording, notifySchedule: (schedule: Schedule) => notifySchedule(schedule, classroomId) };
+}
+
+/** A recording can be added once a class has started (hub's today or earlier) and wasn't cancelled. */
+export function canHaveRecording(s: Pick<Schedule, 'status' | 'scheduled_date'>, today: string) {
+  return s.status !== 'cancelled' && s.scheduled_date <= today;
+}
+
+export function isRecordingUrl(url: string) {
+  return /^https?:\/\/\S+$/i.test(url.trim()) && url.trim().length <= 2000;
+}
+
+export function scheduleTitle(s: Pick<Schedule, 'title' | 'lessons' | 'modules'>) {
+  return s.title || s.lessons?.title || s.modules?.title || 'Class';
 }

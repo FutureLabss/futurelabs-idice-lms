@@ -85,6 +85,9 @@ function ScheduleCard({ s, today }: { s: any; today: string }) {
           {s.scheduled_date === today && <span className="text-xs font-semibold text-primary uppercase tracking-wide">Today</span>}
           <p className="font-semibold">{title}</p>
           {s.status && <Badge variant="outline" className="text-xs capitalize">{s.status}</Badge>}
+          {s.scheduled_date < today && s.attendance_taken && !s.i_attended && s.status !== 'cancelled' && (
+            <Badge variant="outline" className="text-xs border-warning/40 bg-warning/10 text-warning">You missed this class</Badge>
+          )}
         </div>
         {s.lessons?.units?.title && <p className="text-xs text-muted-foreground mt-1">Unit: {s.lessons.units.title}</p>}
         <p className="text-sm text-muted-foreground mt-0.5">
@@ -92,8 +95,17 @@ function ScheduleCard({ s, today }: { s: any; today: string }) {
           {' · '}{s.start_time} – {s.end_time}
         </p>
         {s.location && <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1"><MapPin className="h-3 w-3" />{s.location}</p>}
+        {s.recording_url && s.recording_note && <p className="text-xs text-muted-foreground mt-1">Recording: {s.recording_note}</p>}
         <div className="mt-3 flex items-center gap-2">
-          {s.meeting_link && (
+          {s.recording_url && (
+            <Button asChild size="sm" className="h-8">
+              <a href={s.recording_url} target="_blank" rel="noreferrer">
+                <PlayCircle className="mr-1.5 h-3.5 w-3.5" />
+                Watch recording
+              </a>
+            </Button>
+          )}
+          {s.meeting_link && s.scheduled_date >= today && (
             <Button asChild size="sm" variant="outline" className="h-8">
               <a href={s.meeting_link} target="_blank" rel="noreferrer">
                 <Video className="mr-1.5 h-3.5 w-3.5" />
@@ -124,6 +136,10 @@ function ScheduleTabContent({
   todayLessons: any[]; upcomingLessons: any[]; today: string;
 }) {
   const [showPast, setShowPast] = useState(false);
+  const recordings = [...todaySchedules, ...pastSchedules]
+    .filter(s => s.recording_url && s.status !== 'cancelled')
+    .sort((a, b) => (b.scheduled_date + b.start_time).localeCompare(a.scheduled_date + a.start_time));
+  const missedWithRecording = recordings.filter(s => s.scheduled_date < today && s.attendance_taken && !s.i_attended).length;
 
   if (visibleSchedules.length === 0 && visibleLessons.length === 0) {
     return <p className="text-center text-muted-foreground py-10">No sessions scheduled yet</p>;
@@ -145,6 +161,18 @@ function ScheduleTabContent({
           ? <div className="space-y-3">{upcomingSchedules.map(s => <ScheduleCard key={s.id} s={s} today={today} />)}</div>
           : <p className="text-sm text-muted-foreground">No upcoming sessions</p>}
       </div>
+      {recordings.length > 0 && (
+        <div>
+          <h3 className="font-semibold mb-1">
+            Class recordings <span className="text-muted-foreground font-normal ml-1">({recordings.length})</span>
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3">
+            Recordings help you catch up and revise. Watching one does not count as attending the class.
+            {missedWithRecording > 0 && ` ${missedWithRecording} ${missedWithRecording === 1 ? 'covers a class' : 'cover classes'} you missed.`}
+          </p>
+          <div className="space-y-3">{recordings.map(s => <ScheduleCard key={s.id} s={s} today={today} />)}</div>
+        </div>
+      )}
       {pastSchedules.length > 0 && (
         <div>
           <button className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-3" onClick={() => setShowPast(v => !v)}>

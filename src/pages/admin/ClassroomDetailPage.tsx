@@ -7,7 +7,8 @@ import { useClassroom, useClassroomCohorts } from '@/hooks/useClassroom';
 import { useAttendance, useAttendanceSession } from '@/hooks/useAttendance';
 import { useAssignments } from '@/hooks/useAssignments';
 import { usePresentations } from '@/hooks/usePresentations';
-import { useSchedules } from '@/hooks/useSchedules';
+import { useSchedules, canHaveRecording, type Schedule } from '@/hooks/useSchedules';
+import RecordingDialog, { RecordingButton } from '@/components/schedule/RecordingDialog';
 import { useSchedulePermissions } from '@/hooks/useSchedulePermissions';
 import { useHub } from '@/hubs/HubProvider';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -42,7 +43,7 @@ import {
   Archive, RotateCcw, ClipboardCheck, CalendarDays, Trash2,
   Radio, Clock, RefreshCw, Bell, Presentation,
 } from 'lucide-react';
-import { hubLocale } from '@/lib/hubFormat';
+import { hubLocale, hubToday } from '@/lib/hubFormat';
 import { SessionTrackFields } from '@/components/cohort/SessionTrackFields';
 
 const COHORT_STATUSES = ['upcoming', 'active', 'completed', 'archived'] as const;
@@ -519,7 +520,8 @@ export default function ClassroomDetailPage() {
   const { sessions, generateSession, closeSession, regenerateCode } = useAttendance(id!);
   const { assignments, publishAssignment, createAssignment, updateAssignment, deleteAssignment } = useAssignments(id!);
   const { presentations, createPresentation, deletePresentation } = usePresentations(id!);
-  const { schedules, refetch: refetchSchedules, updateSchedule, deleteSchedule, notifySchedule } = useSchedules(id!);
+  const { schedules, refetch: refetchSchedules, updateSchedule, deleteSchedule, notifySchedule, saveRecording } = useSchedules(id!);
+  const [recordingFor, setRecordingFor] = useState<Schedule | null>(null);
   const schedulePerms = useSchedulePermissions(id);
 
   const queryClient = useQueryClient();
@@ -1096,6 +1098,9 @@ export default function ClassroomDetailPage() {
     { key: 'module', header: 'Module', render: (r: any) => r.modules?.title || '—' },
     { key: 'cohort', header: 'Cohort', render: (r: any) => r.cohorts?.cohort_label || 'All' },
     { key: 'instructor', header: 'Instructor', render: (r: any) => r.staff?.full_name || '—' },
+    { key: 'recording', header: 'Recording', render: (r: Schedule) => r.recording_url
+      ? <a href={r.recording_url} target="_blank" rel="noreferrer" className="text-sm text-primary hover:underline">Watch</a>
+      : <span className="text-muted-foreground">—</span> },
     { key: 'status', header: 'Status', render: (r: any) => <Badge variant="outline" className={`capitalize ${STATUS_COLOURS[r.status] || ''}`}>{r.status}</Badge> },
     { key: 'actions', header: '', render: (r: any) => (
       <div className="flex gap-1">
@@ -1115,6 +1120,7 @@ export default function ClassroomDetailPage() {
         </Button>
         {schedulePerms.canSchedule(r.cohort_id) && (
           <>
+            {canHaveRecording(r, hubToday()) && <RecordingButton schedule={r} onClick={() => setRecordingFor(r)} />}
             <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => openScheduleEdit(r)} title="Edit"><Pencil className="h-4 w-4" /></Button>
             <Button size="sm" variant="ghost" className="text-destructive h-7 px-2" onClick={() => handleDeleteSchedule(r.id)} title="Delete"><Trash2 className="h-4 w-4" /></Button>
           </>
@@ -1397,6 +1403,7 @@ export default function ClassroomDetailPage() {
 
         {/* SCHEDULE */}
         <TabsContent value="schedule">
+          <RecordingDialog schedule={recordingFor} onClose={() => setRecordingFor(null)} onSave={saveRecording} />
           <div className="space-y-4">
             <div className="flex justify-end">
               {schedulePerms.canScheduleAny ? (
