@@ -1069,13 +1069,13 @@ isOneToOne: false
                   ]
                 },"hub_settings": {
                   Row: {
-                    "bank_reconciliation_enabled": boolean,"branding": NonNullable<Json>,"certificate_template": NonNullable<Json>,"currency": string,"dropout_days": number,"email_from": string | null,"escalation_repeat_days": number | null,"escalation_steps": (number)[],"hub_id": string,"invoice_prefix": string,"locale": string,"payment_bank": Json | null,"paystack_public_key": string | null,"time_zone": string,"updated_at": string
+                    "bank_reconciliation_enabled": boolean,"branding": NonNullable<Json>,"certificate_template": NonNullable<Json>,"currency": string,"dropout_days": number,"email_from": string | null,"escalation_repeat_days": number | null,"escalation_steps": (number)[],"hub_id": string,"invoice_prefix": string,"locale": string,"payment_bank": Json | null,"paystack_public_key": string | null,"time_zone": string,"updated_at": string,"certificate_min_attendance_pct": number | null,"certificate_requires_all_assignments": boolean,"certificate_requires_capstone": boolean,"certificate_requires_competencies": boolean,"leaderboards_enabled": boolean,
                   }
                   Insert: {
-                    "bank_reconciliation_enabled"?: boolean,"branding"?: NonNullable<Json>,"certificate_template"?: NonNullable<Json>,"currency": string,"dropout_days"?: number,"email_from"?: string | null,"escalation_repeat_days"?: number | null,"escalation_steps"?: (number)[],"hub_id": string,"invoice_prefix"?: string,"locale": string,"payment_bank"?: Json | null,"paystack_public_key"?: string | null,"time_zone": string,"updated_at"?: string
+                    "bank_reconciliation_enabled"?: boolean,"branding"?: NonNullable<Json>,"certificate_template"?: NonNullable<Json>,"currency": string,"dropout_days"?: number,"email_from"?: string | null,"escalation_repeat_days"?: number | null,"escalation_steps"?: (number)[],"hub_id": string,"invoice_prefix"?: string,"locale": string,"payment_bank"?: Json | null,"paystack_public_key"?: string | null,"time_zone": string,"updated_at"?: string,"certificate_min_attendance_pct"?: number | null,"certificate_requires_all_assignments"?: boolean,"certificate_requires_capstone"?: boolean,"certificate_requires_competencies"?: boolean,"leaderboards_enabled"?: boolean,
                   }
                   Update: {
-                    "bank_reconciliation_enabled"?: boolean,"branding"?: NonNullable<Json>,"certificate_template"?: NonNullable<Json>,"currency"?: string,"dropout_days"?: number,"email_from"?: string | null,"escalation_repeat_days"?: number | null,"escalation_steps"?: (number)[],"hub_id"?: string,"invoice_prefix"?: string,"locale"?: string,"payment_bank"?: Json | null,"paystack_public_key"?: string | null,"time_zone"?: string,"updated_at"?: string
+                    "bank_reconciliation_enabled"?: boolean,"branding"?: NonNullable<Json>,"certificate_template"?: NonNullable<Json>,"currency"?: string,"dropout_days"?: number,"email_from"?: string | null,"escalation_repeat_days"?: number | null,"escalation_steps"?: (number)[],"hub_id"?: string,"invoice_prefix"?: string,"locale"?: string,"payment_bank"?: Json | null,"paystack_public_key"?: string | null,"time_zone"?: string,"updated_at"?: string,"certificate_min_attendance_pct"?: number | null,"certificate_requires_all_assignments"?: boolean,"certificate_requires_capstone"?: boolean,"certificate_requires_competencies"?: boolean,"leaderboards_enabled"?: boolean,
                   }
                   Relationships: [
                     {
@@ -2142,6 +2142,17 @@ isOneToOne: true
                   }
                   Update: {
                     "assess_from"?: string | null,"created_at"?: string,"data_mb"?: number,"description"?: string | null,"hub_id"?: string,"id"?: string,"min_assignments_submitted"?: number | null,"min_attendance_pct"?: number | null,"min_classes_attended"?: number | null,"position"?: number,"requires_capstone"?: boolean,"session_id"?: string,"title"?: string,"unit_cost"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: []
+                },"leaderboard_preferences": {
+                  Row: {
+                    "hidden": boolean,"hub_id": string,"id": string,"updated_at": string,"user_id": string
+                  }
+                  Insert: {
+                    "hidden"?: boolean,"hub_id"?: string,"id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "hidden"?: boolean,"hub_id"?: string,"id"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: []
                 },"program_sessions": {

@@ -63,6 +63,7 @@ export default function SettingsPage() {
     certificate_requires_all_assignments: settings.certificate_requires_all_assignments,
     certificate_requires_capstone: settings.certificate_requires_capstone,
     certificate_requires_competencies: settings.certificate_requires_competencies ?? false,
+    leaderboards_enabled: settings.leaderboards_enabled ?? true,
   }));
   const [saving, setSaving] = useState(false);
   const set = (k: keyof typeof f, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
@@ -114,6 +115,7 @@ export default function SettingsPage() {
         certificate_requires_all_assignments: f.certificate_requires_all_assignments,
         certificate_requires_capstone: f.certificate_requires_capstone,
         certificate_requires_competencies: f.certificate_requires_competencies,
+        leaderboards_enabled: f.leaderboards_enabled,
       },
     });
     setSaving(false);
@@ -148,6 +150,7 @@ export default function SettingsPage() {
           <TabsTrigger value="money">Money</TabsTrigger>
           <TabsTrigger value="reminders">Reminders</TabsTrigger>
           <TabsTrigger value="certificate">Certificate</TabsTrigger>
+          <TabsTrigger value="engagement">Engagement</TabsTrigger>
           <TabsTrigger value="privacy">Privacy</TabsTrigger>
           <TabsTrigger value="safeguarding">Safeguarding</TabsTrigger>
           <TabsTrigger value="secrets">Secrets</TabsTrigger>
@@ -220,6 +223,23 @@ export default function SettingsPage() {
               aria-label="Every competency demonstrated"
               checked={f.certificate_requires_competencies}
               onCheckedChange={(v) => set('certificate_requires_competencies', v)}
+            />
+          </div>
+        </TabsContent>
+        <TabsContent value="engagement" className="pt-4">
+          <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
+            <div>
+              <p className="text-sm font-medium">Cohort leaderboards</p>
+              <p className="text-xs text-muted-foreground">
+                A Leaderboard tab on each cohort, with points for attendance, on-time work, rubric ratings and helpful replies.
+                Learners see the top 10 by first name and initial and can hide themselves. Turning it off hides every
+                leaderboard; learners' choices are kept for when you turn it back on.
+              </p>
+            </div>
+            <Switch
+              aria-label="Cohort leaderboards"
+              checked={f.leaderboards_enabled}
+              onCheckedChange={(v) => set('leaderboards_enabled', v)}
             />
           </div>
         </TabsContent>

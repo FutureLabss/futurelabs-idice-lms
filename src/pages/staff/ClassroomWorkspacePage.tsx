@@ -35,9 +35,11 @@ import { useHub } from '@/hubs/HubProvider';
 import {
   Calendar, CalendarPlus, ClipboardList, Users, BookOpen, Plus, Radio, Clock, Loader2,
   LayoutList, Layers, PlayCircle, CheckCircle, XCircle, Pencil, Eye, RefreshCw,
-  UserPlus, UserMinus, UserCheck, Trash2, Bell,
+  UserPlus, UserMinus, UserCheck, Trash2, Bell, Megaphone,
+  MessagesSquare, Trophy,
 } from 'lucide-react';
 import CohortDiscussionPanel from '@/components/discussion/CohortDiscussionPanel';
+import CohortLeaderboardPanel from '@/components/leaderboard/CohortLeaderboardPanel';
 import { CohortAnnouncementsPanel } from '@/components/cohort/CohortAnnouncementsPanel';
 import { SessionTrackFields } from '@/components/cohort/SessionTrackFields';
 import { downloadICS } from '@/lib/ics';
@@ -267,6 +269,28 @@ function StaffDiscussionTab({ cohorts, initialCohortId, initialThreadId }: {
   );
 }
 
+function StaffLeaderboardTab({ cohorts }: { cohorts: { id: string; cohort_label: string; status: string }[] }) {
+  const open = cohorts.filter(c => c.status !== 'archived');
+  const [cohortId, setCohortId] = useState('');
+  const selected = cohortId || open[0]?.id || '';
+
+  if (open.length === 0) {
+    return <p className="py-10 text-center text-sm text-muted-foreground">This classroom has no cohorts yet.</p>;
+  }
+  return (
+    <div className="space-y-4">
+      <div className="max-w-xs">
+        <Label>Cohort</Label>
+        <Select value={selected} onValueChange={setCohortId}>
+          <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
+          <SelectContent>{open.map(c => <SelectItem key={c.id} value={c.id}>{c.cohort_label}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>
+      <CohortLeaderboardPanel cohortId={selected} />
+    </div>
+  );
+}
+
 function StaffAnnouncementsTab({ cohorts, userId, isLead }: {
   cohorts: { id: string; cohort_label: string; status: string }[];
   userId?: string;
@@ -298,7 +322,8 @@ function StaffAnnouncementsTab({ cohorts, userId, isLead }: {
 }
 
 export default function ClassroomWorkspacePage() {
-  const hubSlug = useHub().hub.slug;
+  const { hub: { slug: hubSlug }, hasRole, settings } = useHub();
+  const leaderboards = settings.leaderboards_enabled !== false;
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -850,11 +875,18 @@ export default function ClassroomWorkspacePage() {
           {canViewAssignments && <TabsTrigger value="assignments"><BookOpen className="h-4 w-4 mr-1.5" />Assignments</TabsTrigger>}
           <TabsTrigger value="announcements"><Megaphone className="h-4 w-4 mr-1.5" />Announcements</TabsTrigger>
           <TabsTrigger value="discussion"><MessagesSquare className="h-4 w-4 mr-1.5" />Discussion</TabsTrigger>
+          {leaderboards && <TabsTrigger value="leaderboard"><Trophy className="h-4 w-4 mr-1.5" />Leaderboard</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="discussion">
           <StaffDiscussionTab cohorts={cohorts} initialCohortId={searchParams.get('cohort')} initialThreadId={searchParams.get('thread')} />
         </TabsContent>
+
+        {leaderboards && (
+          <TabsContent value="leaderboard">
+            <StaffLeaderboardTab cohorts={cohorts} />
+          </TabsContent>
+        )}
 
         <TabsContent value="announcements">
           <StaffAnnouncementsTab cohorts={cohorts} userId={user?.id} isLead={hasRole('owner', 'admin', 'manager')} />

@@ -6,6 +6,7 @@ import { useHub } from '@/hubs/HubProvider';
 import { usePresentations } from '@/hooks/usePresentations';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import CohortDiscussionPanel from '@/components/discussion/CohortDiscussionPanel';
+import CohortLeaderboardPanel from '@/components/leaderboard/CohortLeaderboardPanel';
 import { supabase } from '@/lib/supabase';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { DataTable } from '@/components/shared/DataTable';
@@ -39,6 +40,7 @@ import {
   RotateCcw,
   School,
   Trash2,
+  Trophy,
   UserMinus,
   UserPlus,
   Users,
@@ -394,7 +396,10 @@ export default function CohortDetailPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const queryKey = ['cohort-detail', id];
-  const isAdmin = useHub().hasRole('owner', 'admin');
+  const { hasRole, settings } = useHub();
+  const leaderboards = settings.leaderboards_enabled !== false;
+  const isAdmin = hasRole('owner', 'admin');
+  const canAnnounce = hasRole('owner', 'admin', 'manager');
 
   const [editOpen, setEditOpen] = useState(false);
   const [studentsOpen, setStudentsOpen] = useState(false);
@@ -721,6 +726,7 @@ export default function CohortDetailPage() {
           <TabsTrigger value="assignments"><ClipboardCheck className="h-4 w-4 mr-1.5" />Assignments ({assignments.length})</TabsTrigger>
           <TabsTrigger value="announcements"><Megaphone className="h-4 w-4 mr-1.5" />Announcements</TabsTrigger>
           <TabsTrigger value="discussion"><MessagesSquare className="h-4 w-4 mr-1.5" />Discussion</TabsTrigger>
+          {leaderboards && <TabsTrigger value="leaderboard"><Trophy className="h-4 w-4 mr-1.5" />Leaderboard</TabsTrigger>}
           <TabsTrigger value="presentations"><Presentation className="h-4 w-4 mr-1.5" />Presentations ({presentations.length})</TabsTrigger>
           {cohort.classrooms && <TabsTrigger value="classroom"><School className="h-4 w-4 mr-1.5" />Classroom</TabsTrigger>}
           <TabsTrigger value="analytics"><BarChart2 className="h-4 w-4 mr-1.5" />Analytics</TabsTrigger>
@@ -801,6 +807,12 @@ export default function CohortDetailPage() {
         <TabsContent value="discussion">
           <CohortDiscussionPanel cohortId={id!} initialThreadId={searchParams.get('thread')} />
         </TabsContent>
+
+        {leaderboards && (
+          <TabsContent value="leaderboard">
+            <CohortLeaderboardPanel cohortId={id!} />
+          </TabsContent>
+        )}
 
         <TabsContent value="analytics">
           <CohortAnalyticsTab cohortId={id!} />

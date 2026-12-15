@@ -45,6 +45,8 @@ export interface HubSettings {
   certificate_requires_capstone: boolean;
   /** owner switch: every competency that applies must be demonstrated */
   certificate_requires_competencies: boolean;
+  /** owner switch: cohort leaderboards (on by default) */
+  leaderboards_enabled: boolean;
 }
 
 interface HubContextValue {
