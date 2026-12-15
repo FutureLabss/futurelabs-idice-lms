@@ -21,6 +21,9 @@ import { toast } from 'sonner';
 import { useHub } from '@/hubs/HubProvider';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { StudentCurriculumView } from '@/components/classroom/StudentCurriculumView';
+import { useRubricsFor, useRubricRatings } from '@/hooks/useCompetencies';
+import CompetencyProfile from '@/components/competency/CompetencyProfile';
+import RubricResult from '@/components/competency/RubricResult';
 import {
   Calendar, CalendarPlus, ClipboardList, BookOpen, BarChart2, Loader2,
   CheckCircle2, Clock, AlertCircle, MapPin, ChevronDown, ChevronUp, LayoutList,
@@ -491,6 +494,11 @@ function AttendanceTab({ classroomId, cohortId }: { classroomId: string; cohortI
 function AssignmentsTab({ classroomId, cohortId }: { classroomId: string; cohortId?: string }) {
   const { user } = useAuth();
   const { assignments, loading, refetch } = useStudentAssignments(classroomId, cohortId);
+  type WithSubmission = { id: string; assignment_submissions?: { id: string; status: string }[] };
+  const mine = assignments as WithSubmission[];
+  const { data: rubrics } = useRubricsFor(mine.map((a) => a.id));
+  const gradedIds = mine.flatMap((a) => a.assignment_submissions?.[0]?.status === 'graded' ? [a.assignment_submissions[0].id] : []);
+  const { data: myRatings } = useRubricRatings(gradedIds);
   const [selected, setSelected] = useState<any>(null);
   const [subText, setSubText] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
@@ -700,6 +708,10 @@ function AssignmentsTab({ classroomId, cohortId }: { classroomId: string; cohort
                 {sub.feedback && <p className="text-muted-foreground">{sub.feedback}</p>}
               </div>
             )}
+            <RubricResult
+              criteria={rubrics.get(a.id) ?? []}
+              ratings={sub?.status === 'graded' ? myRatings.filter(r => r.submission_id === sub.id) : []}
+            />
           </div>
         );
       })}
@@ -1025,6 +1037,9 @@ export default function StudentClassroomPage() {
 
         <TabsContent value="progress">
           <ProgressTab progress={progress} />
+          <div className="mt-6">
+            <CompetencyProfile studentId={user?.id} programId={classroom.program_id} audience="learner" />
+          </div>
         </TabsContent>
       </Tabs>
     </div>

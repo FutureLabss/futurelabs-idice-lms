@@ -2078,6 +2078,39 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"competencies": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"description": string | null,"hub_id": string,"id": string,"name": string,"position": number,"program_id": string,"track_level": string | null,"updated_at": string
+                  }
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"description"?: string | null,"hub_id"?: string,"id"?: string,"name": string,"position"?: number,"program_id": string,"track_level"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"description"?: string | null,"hub_id"?: string,"id"?: string,"name"?: string,"position"?: number,"program_id"?: string,"track_level"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: []
+                },"rubric_criteria": {
+                  Row: {
+                    "assignment_id": string,"competency_id": string | null,"created_at": string,"description": string | null,"hub_id": string,"id": string,"position": number,"title": string,"updated_at": string
+                  }
+                  Insert: {
+                    "assignment_id": string,"competency_id"?: string | null,"created_at"?: string,"description"?: string | null,"hub_id"?: string,"id"?: string,"position"?: number,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assignment_id"?: string,"competency_id"?: string | null,"created_at"?: string,"description"?: string | null,"hub_id"?: string,"id"?: string,"position"?: number,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: []
+                },"rubric_ratings": {
+                  Row: {
+                    "comment": string | null,"criterion_id": string,"hub_id": string,"id": string,"level": number,"rated_at": string,"rated_by": string | null,"submission_id": string
+                  }
+                  Insert: {
+                    "comment"?: string | null,"criterion_id": string,"hub_id"?: string,"id"?: string,"level": number,"rated_at"?: string,"rated_by"?: string | null,"submission_id": string
+                  }
+                  Update: {
+                    "comment"?: string | null,"criterion_id"?: string,"hub_id"?: string,"id"?: string,"level"?: number,"rated_at"?: string,"rated_by"?: string | null,"submission_id"?: string
+                  }
+                  Relationships: []
                 },"program_sessions": {
                   Row: {
                     "attrition_buffer_pct": number,"created_at": string,"end_date": string | null,"enrolment_target": number | null,"hub_id": string,"id": string,"name": string,"start_date": string | null,"updated_at": string

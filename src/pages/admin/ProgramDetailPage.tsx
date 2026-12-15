@@ -18,6 +18,7 @@ import {
   Users,
 } from 'lucide-react';
 import { formatMoney, hubLocale } from '@/lib/hubFormat';
+import CompetencyFrameworkPanel from '@/components/competency/CompetencyFrameworkPanel';
 
 const formatCurrency = (value: number) => `${formatMoney(value)}`;
 
@@ -219,6 +220,7 @@ export default function ProgramDetailPage() {
           <TabsTrigger value="classrooms">Classrooms ({classrooms.length})</TabsTrigger>
           <TabsTrigger value="cohorts">Cohorts ({cohorts.length})</TabsTrigger>
           <TabsTrigger value="enrollments">Enrollments ({enrollments.length})</TabsTrigger>
+          <TabsTrigger value="competencies">Competencies</TabsTrigger>
         </TabsList>
 
         <TabsContent value="classrooms">
@@ -252,6 +254,10 @@ export default function ProgramDetailPage() {
             emptyMessage="No enrollments have been recorded for this program."
             onRowClick={(row) => navigate(`/admin/enrollments/${row.id}`)}
           />
+        </TabsContent>
+
+        <TabsContent value="competencies">
+          <CompetencyFrameworkPanel programId={id!} canManage />
         </TabsContent>
       </Tabs>
     </div>

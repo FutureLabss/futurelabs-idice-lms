@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { useCertificates } from '@/hooks/useCertificates';
 import { CertificateAction } from '@/components/certificates/CertificateAction';
 import { SwitchProgramDialog } from '@/components/enrollment/SwitchProgramDialog';
+import CompetencyProfile from '@/components/competency/CompetencyProfile';
 import { formatDate, formatMoney, hubLocale } from '@/lib/hubFormat';
 
 interface FieldValue {
@@ -506,6 +507,12 @@ export default function EnrollmentDetailPage() {
         onOpenChange={setSwitchProgramOpen}
         onSwitched={() => queryClient.invalidateQueries({ queryKey: ['enrollment-detail', id] })}
       />
+
+      {enrollment.user_id && (
+        <div className="mb-6">
+          <CompetencyProfile studentId={enrollment.user_id} programId={enrollment.program_id} audience="staff" />
+        </div>
+      )}
 
       {/* Programme / Classroom Switch History */}
       {switchHistory.length > 0 && (

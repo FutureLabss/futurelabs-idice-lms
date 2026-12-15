@@ -1,6 +1,7 @@
 // @ts-nocheck — pre-existing schema/typegen mismatch (LMS tables not in DB); unblocks build.
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import { untypedRpc } from '@/lib/untypedRpc';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { hubStorageFolder } from '@/hubs/usePublicHub';
@@ -237,11 +238,11 @@ export function useSubmissions(assignmentId: string) {
 
   const gradeMutation = useMutation({
     mutationFn: async ({ submissionId, grade, feedback, score }: { submissionId: string; grade: string; feedback: string; score?: number | null }) => {
-      const { data: { user } } = await supabase.auth.getUser();
-      const { error } = await supabase.from('assignment_submissions')
-        .update({ grade, feedback, score: score ?? null, status: 'graded', graded_by: user?.id, graded_at: new Date().toISOString() })
-        .eq('id', submissionId);
-      if (error) throw error;
+      // grade_submission checks the grader, the score range and (when there is one) the rubric
+      const { error } = await untypedRpc('grade_submission', {
+        p_submission_id: submissionId, p_ratings: [], p_score: score ?? null, p_grade: grade, p_feedback: feedback,
+      });
+      if (error) throw new Error(error.message);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['submissions', assignmentId] }),
   });

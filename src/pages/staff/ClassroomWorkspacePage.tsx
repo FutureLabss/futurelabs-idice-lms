@@ -1,11 +1,12 @@
 // @ts-nocheck — pre-existing schema/typegen mismatch (LMS tables not in DB); unblocks build.
 import { useCallback, useMemo, useState, useEffect } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useAttendance, useAttendanceSession } from '@/hooks/useAttendance';
 import { useAssignments, useSubmissions } from '@/hooks/useAssignments';
+import { useRubric } from '@/hooks/useCompetencies';
 import { useClassroomCohorts } from '@/hooks/useClassroom';
 import { useSchedules, canHaveRecording, type Schedule } from '@/hooks/useSchedules';
 import RecordingDialog, { RecordingButton } from '@/components/schedule/RecordingDialog';
@@ -172,6 +173,7 @@ function AttendanceDrillDown({ session, canMark }: { session: any; canMark?: boo
 
 function SubmissionsModal({ assignment }: { assignment: any }) {
   const { submissions, loading, gradeSubmission } = useSubmissions(assignment.id);
+  const { data: criteria } = useRubric(assignment.id);
   const [grading, setGrading] = useState<{ id: string; grade: string; feedback: string; score: string } | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -195,6 +197,12 @@ function SubmissionsModal({ assignment }: { assignment: any }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{submissions.length} submission{submissions.length !== 1 ? 's' : ''}</p>
+      {criteria.length > 0 && (
+        <p className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
+          This assignment has a rubric ({criteria.length} criteria).{' '}
+          <Link to={`/staff/assignments/${assignment.id}`} className="font-medium text-primary hover:underline">Grade it on the assignment page</Link>.
+        </p>
+      )}
       {submissions.map((sub: any) => (
         <div key={sub.id} className="rounded-xl border border-border p-4 space-y-2">
           <div className="flex items-center justify-between">
@@ -206,7 +214,7 @@ function SubmissionsModal({ assignment }: { assignment: any }) {
           </div>
           {sub.submission_text && <p className="text-sm bg-muted/50 rounded-lg p-3">{sub.submission_text}</p>}
           {sub.grade && <p className="text-sm font-medium">Grade: {sub.grade}{sub.feedback && ` — ${sub.feedback}`}</p>}
-          {sub.status !== 'graded' && (
+          {sub.status !== 'graded' && criteria.length === 0 && (
             grading?.id === sub.id ? (
               <div className="space-y-2 pt-1">
                 <Input placeholder="Grade (e.g. A, 85/100)" value={grading.grade} onChange={e => setGrading({ ...grading, grade: e.target.value })} />

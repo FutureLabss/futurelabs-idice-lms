@@ -6,33 +6,28 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useHub } from '@/hubs/HubProvider';
 import { useSubmissions } from '@/hooks/useAssignments';
+import { useGradeSubmission, useRubric, useRubricRatings, type GradeInput } from '@/hooks/useCompetencies';
+import RubricEditor from '@/components/competency/RubricEditor';
+import RubricGradingForm from '@/components/competency/RubricGradingForm';
+import RubricResult from '@/components/competency/RubricResult';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { ArrowLeft, BookOpen, Calendar, CheckCircle, ClipboardCheck, Loader2, Users } from 'lucide-react';
 
 function SubmissionList({ assignmentId, canGrade, maxScore }: { assignmentId: string; canGrade: boolean; maxScore?: number | null }) {
-  const { submissions, loading, gradeSubmission } = useSubmissions(assignmentId);
-  const [grading, setGrading] = useState<{ id: string; grade: string; feedback: string; score: string } | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { submissions, loading } = useSubmissions(assignmentId);
+  const { data: criteria } = useRubric(assignmentId);
+  const { data: ratings } = useRubricRatings(criteria.length ? submissions.map((s: any) => s.id) : []);
+  const grade = useGradeSubmission(assignmentId);
+  const [gradingId, setGradingId] = useState<string | null>(null);
 
-  const handleGrade = async () => {
-    if (!grading) return;
-    setSaving(true);
-    try {
-      const scoreNum = grading.score.trim() ? Number(grading.score) : null;
-      await gradeSubmission(grading.id, grading.grade, grading.feedback, scoreNum);
-      toast.success('Submission graded');
-      setGrading(null);
-    } catch (e: any) {
-      toast.error(e.message);
-    } finally {
-      setSaving(false);
-    }
+  const handleGrade = (input: GradeInput) => {
+    grade.mutate(input, {
+      onSuccess: () => { toast.success('Submission graded'); setGradingId(null); },
+      onError: (e: Error) => toast.error(e.message),
+    });
   };
 
   if (loading) return <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
@@ -75,40 +70,24 @@ function SubmissionList({ assignmentId, canGrade, maxScore }: { assignmentId: st
             </p>
           )}
 
-          {canGrade && (grading?.id === submission.id ? (
-            <div className="mt-3 grid gap-2">
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <Label>Score{maxScore != null ? ` (out of ${maxScore})` : ''}</Label>
-                  <div className="flex items-center gap-1.5 mt-1.5">
-                    <Input
-                      type="number"
-                      min={0}
-                      max={maxScore ?? undefined}
-                      value={grading.score}
-                      onChange={e => setGrading({ ...grading, score: e.target.value })}
-                      placeholder="e.g. 85"
-                    />
-                    {maxScore != null && <span className="text-sm text-muted-foreground whitespace-nowrap">/ {maxScore}</span>}
-                  </div>
-                </div>
-                <div>
-                  <Label>Grade</Label>
-                  <Input value={grading.grade} onChange={e => setGrading({ ...grading, grade: e.target.value })} placeholder="e.g. A, B+" className="mt-1.5" />
-                </div>
-              </div>
-              <div>
-                <Label>Feedback</Label>
-                <Textarea value={grading.feedback} onChange={e => setGrading({ ...grading, feedback: e.target.value })} rows={2} className="mt-1.5" />
-              </div>
-              <div className="flex gap-2">
-                <Button size="sm" onClick={handleGrade} disabled={saving}>{saving ? 'Saving...' : 'Save Grade'}</Button>
-                <Button size="sm" variant="ghost" onClick={() => setGrading(null)}>Cancel</Button>
-              </div>
-            </div>
+          {criteria.length > 0 && submission.status === 'graded' && gradingId !== submission.id && (
+            <RubricResult criteria={criteria} ratings={ratings.filter(r => r.submission_id === submission.id)} heading="Rubric" />
+          )}
+
+          {canGrade && (gradingId === submission.id ? (
+            <RubricGradingForm
+              submissionId={submission.id}
+              criteria={criteria}
+              existing={ratings.filter(r => r.submission_id === submission.id)}
+              maxScore={maxScore ?? null}
+              initial={{ score: submission.score, grade: submission.grade, feedback: submission.feedback }}
+              saving={grade.isPending}
+              onSubmit={handleGrade}
+              onCancel={() => setGradingId(null)}
+            />
           ) : (
-            <Button size="sm" variant="outline" className="mt-3" onClick={() => setGrading({ id: submission.id, grade: submission.grade || '', feedback: submission.feedback || '', score: submission.score != null ? String(submission.score) : '' })}>
-              Grade
+            <Button size="sm" variant="outline" className="mt-3" onClick={() => setGradingId(submission.id)}>
+              {submission.status === 'graded' ? 'Regrade' : 'Grade'}
             </Button>
           ))}
         </div>
@@ -162,7 +141,7 @@ export default function AssignmentDetailPage() {
       const assignment = {
         ...data,
         classrooms: classroomRes.data
-          ? { id: classroomRes.data.id, name: classroomRes.data.name, programs: programName ? { program_name: programName } : null }
+          ? { id: classroomRes.data.id, name: classroomRes.data.name, program_id: classroomRes.data.program_id, programs: programName ? { program_name: programName } : null }
           : null,
         cohorts: cohortRes.data || null,
         units: unitRes.data || null,
@@ -243,6 +222,8 @@ export default function AssignmentDetailPage() {
           <p className="text-sm text-muted-foreground">No instructions provided.</p>
         )}
       </div>
+
+      <RubricEditor assignmentId={assignment.id} programId={classroom?.program_id ?? null} canEdit={canGrade} />
 
       {canViewSubmissions && (
         <div className="rounded-lg border border-border p-5">
