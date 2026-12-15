@@ -6,6 +6,7 @@ import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-r
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useAuth } from '@/hooks/useAuth';
 import { HubProvider, useHub, type HubRole } from '@/hubs/HubProvider';
+import { managerMayOpen } from '@/hubs/managerPaths';
 import { usePublicHub } from '@/hubs/usePublicHub';
 import { activeFormat, setActiveFormat } from '@/lib/hubFormat';
 
@@ -21,6 +22,8 @@ const SessionsPage = lazy(() => import('@/pages/admin/SessionsPage'));
 const DataSupportPage = lazy(() => import('@/pages/admin/DataSupportPage'));
 const BarriersPage = lazy(() => import('@/pages/admin/BarriersPage'));
 const BeforeYouStartSummaryPage = lazy(() => import('@/pages/admin/BeforeYouStartSummaryPage'));
+const LearnerPage = lazy(() => import('@/pages/admin/LearnerPage'));
+const CompetenciesPage = lazy(() => import('@/pages/admin/CompetenciesPage'));
 const PrivacyPage = lazy(() => import('@/pages/public/PrivacyPage'));
 const ReportConcernPage = lazy(() => import('@/pages/shared/ReportConcernPage'));
 const SafeguardingCasesPage = lazy(() => import('@/pages/shared/SafeguardingCasesPage'));
@@ -151,15 +154,13 @@ function RoleRedirect() {
   return <Navigate to={roleHome(hasRole)} replace />;
 }
 
-// Admin section: owners/admins everywhere; training managers on the classroom,
-// cohort, certificate and dropout pages (their documented duties); marketing on CRM.
-const MANAGER_PATHS = ['/admin/classrooms', '/admin/cohorts', '/admin/certificates', '/admin/dropouts',
-                       '/admin/assignments', '/admin/presentations'];
+// Admin section: owners/admins everywhere; training managers on MANAGER_PATHS
+// (src/hubs/managerPaths.ts); marketing on CRM.
 function AdminGuard() {
   const { hasRole } = useHub();
   const { pathname } = useLocation();
   if (hasRole('owner', 'admin')) return <Outlet />;
-  if (hasRole('manager') && MANAGER_PATHS.some((p) => pathname.startsWith(p))) return <Outlet />;
+  if (hasRole('manager') && managerMayOpen(pathname)) return <Outlet />;
   if (hasRole('marketing') && pathname.startsWith('/admin/crm')) return <Outlet />;
   return <Navigate to={roleHome(hasRole)} replace />;
 }
@@ -251,6 +252,8 @@ function HubAppRoutes() {
               <Route path="/admin/data-support" element={<DataSupportPage />} />
               <Route path="/admin/barriers" element={<BarriersPage />} />
               <Route path="/admin/before-you-start" element={<BeforeYouStartSummaryPage />} />
+              <Route path="/admin/learners/:enrollmentId" element={<LearnerPage />} />
+              <Route path="/admin/competencies" element={<CompetenciesPage />} />
               <Route path="/admin/reports/afrilabs" element={<AfrilabsReportPage />} />
               <Route path="/admin/staff-invitations" element={<StaffInvitationsAdminPage />} />
             </Route>

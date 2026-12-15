@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { learnerPath } from '@/hubs/managerPaths';
 import { useDropouts, type DropoutCase, type DropoutStatus } from '@/hooks/useDropouts';
 import { whatsappLink } from '@/lib/risk';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -14,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { MessageCircle, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatMoney, hubLocale } from '@/lib/hubFormat';
+import { useHub } from '@/hubs/HubProvider';
 
 const STATUS_COLOURS: Record<string, string> = {
   open: 'bg-warning/15 text-warning border-warning/30',
@@ -36,6 +38,7 @@ const day = (iso: string | null) => iso ? new Date(iso).toLocaleDateString(hubLo
 
 export default function DropoutsPage() {
   const [tab, setTab] = useState<DropoutStatus | 'live' | 'all'>('live');
+  const canOpenEnrolment = useHub().hasRole('owner', 'admin');
   const { data, loading, move, resolve } = useDropouts(tab);
   const [moving, setMoving] = useState<DropoutCase | null>(null);
   const [recording, setRecording] = useState<DropoutCase | null>(null);
@@ -43,7 +46,7 @@ export default function DropoutsPage() {
   const columns = useMemo(() => [
     { key: 'student_name', header: 'Student', render: (r: DropoutCase) => (
       <div>
-        <Link to={`/admin/enrollments/${r.enrollment_id}`} className="font-medium hover:underline">{r.student_name}</Link>
+        <Link to={learnerPath(r.enrollment_id, canOpenEnrolment)} className="font-medium hover:underline">{r.student_name}</Link>
         <p className="text-xs text-muted-foreground">{r.program_name} · {r.cohort_label}</p>
         <p className="text-xs text-muted-foreground">Last attended {day(r.last_attended_at)}</p>
       </div>
@@ -79,7 +82,7 @@ export default function DropoutsPage() {
         <Button size="sm" variant="outline" onClick={() => setRecording(r)}>Record outcome</Button>
       </div>
     ) },
-  ], []);
+  ], [canOpenEnrolment]);
 
   return (
     <div>

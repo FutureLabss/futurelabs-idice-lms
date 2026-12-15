@@ -40,6 +40,7 @@ import {
   Signal,
   HandHelping,
   ClipboardList,
+  Target,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -93,6 +94,20 @@ const studentNav = [
   { to: '/student/payments', icon: CreditCard, label: 'Payment History' },
 ];
 
+// Training managers: only pages under MANAGER_PATHS (src/hubs/managerPaths.ts)
+const managerNav = [
+  { to: '/admin/classrooms', icon: School, label: 'Classrooms' },
+  { to: '/admin/cohorts', icon: BookOpen, label: 'Cohorts' },
+  { to: '/admin/sessions', icon: CalendarRange, label: 'Sessions & Tracks' },
+  { to: '/admin/competencies', icon: Target, label: 'Competencies' },
+  { to: '/admin/reports/afrilabs', icon: BarChart3, label: 'AfriLabs Report' },
+  { to: '/admin/data-support', icon: Signal, label: 'Data Support' },
+  { to: '/admin/barriers', icon: HandHelping, label: 'Participation Barriers' },
+  { to: '/admin/before-you-start', icon: ClipboardList, label: 'Before You Start' },
+  { to: '/admin/certificates', icon: Award, label: 'Certificates' },
+  { to: '/admin/dropouts', icon: UserMinus, label: 'Dropped off' },
+];
+
 const staffNav = [
   { to: '/staff/classrooms', icon: School, label: 'My Classrooms' },
   { to: '/staff/barriers', icon: HandHelping, label: "Learners' Barriers" },
@@ -126,6 +141,7 @@ export function AppSidebar({ variant = 'desktop', onNavigate }: AppSidebarProps)
   const isAdmin = hasRole('owner', 'admin');
   const isMarketing = hasRole('marketing');
   const isOrganization = hasRole('sponsor');
+  const isManager = hasRole('manager') && !isAdmin;
   const isStaff = hasRole('staff') && !isAdmin;
   const brandName = settings.branding?.name || hub.name;
   const { data: isLead } = useIsSafeguardingLead();
@@ -139,7 +155,14 @@ export function AppSidebar({ variant = 'desktop', onNavigate }: AppSidebarProps)
     staleTime: 5 * 60_000,
   });
   const nav = useMemo(() => {
-    const baseNav = isAdmin ? adminNav : isMarketing ? marketingNav : isOrganization ? orgNav : isStaff ? staffNav : studentNav;
+    const baseNav = isAdmin ? adminNav
+      : isManager ? [
+          ...managerNav,
+          ...(isStaff ? [{ to: '/staff/classrooms', icon: School, label: 'My Classrooms' }] : []),
+          ...(isMarketing ? marketingNav : []),
+          { to: '/notifications', icon: Bell, label: 'Notifications' },
+        ]
+      : isMarketing ? marketingNav : isOrganization ? orgNav : isStaff ? staffNav : studentNav;
     const adminExtras = isAdmin
       ? [
           ...(isOwner || canViewActivity ? [{ to: '/admin/activity', icon: Activity, label: 'Activity Report' }] : []),
@@ -154,8 +177,12 @@ export function AppSidebar({ variant = 'desktop', onNavigate }: AppSidebarProps)
             : []),
         ]
       : [];
-    return [...baseNav, ...adminExtras];
-  }, [isAdmin, isOrganization, isStaff, isMarketing, isOwner, canViewActivity]);
+    const safeguarding = [
+      ...(isLead ? [{ to: '/safeguarding/cases', icon: ShieldAlert, label: 'Safeguarding Cases' }] : []),
+      { to: '/safeguarding', icon: LifeBuoy, label: 'Report a Concern' },
+    ];
+    return [...baseNav, ...adminExtras, ...safeguarding];
+  }, [isAdmin, isManager, isOrganization, isStaff, isMarketing, isOwner, canViewActivity, isLead]);
 
   const containerClass =
     variant === 'mobile'
@@ -172,7 +199,7 @@ export function AppSidebar({ variant = 'desktop', onNavigate }: AppSidebarProps)
           {variant === 'desktop' && <NotificationBell className="-mr-2 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />}
         </div>
         <p className="text-xs text-sidebar-foreground/60 mt-1">
-          {isAdmin ? 'Admin Portal' : isOrganization ? 'Sponsor Portal' : isStaff ? 'Staff Portal' : 'Student Portal'}
+          {isAdmin ? 'Admin Portal' : isManager ? 'Programme Management' : isOrganization ? 'Sponsor Portal' : isStaff ? 'Staff Portal' : 'Student Portal'}
         </p>
       </div>
 

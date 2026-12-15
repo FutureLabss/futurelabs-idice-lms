@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { learnerPath } from '@/hubs/managerPaths';
 import { useHub } from '@/hubs/HubProvider';
 import { useCertificateRequests, type CertificateRequest, type RequestStatus } from '@/hooks/useCertificateRequests';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -27,7 +28,9 @@ const money = (n: number) => `${formatMoney(n)}`;
 const incomplete = (r: CertificateRequest) => !!r.eligibility && !r.eligibility.eligible;
 
 export default function CertificatesPage() {
-  const isOwner = useHub().hasRole('owner');   // the old CEO
+  const { hasRole } = useHub();
+  const isOwner = hasRole('owner');
+  const canOpenEnrolment = hasRole('owner', 'admin');
   const [tab, setTab] = useState<RequestStatus | 'all'>('pending');
   const { data, loading, approve, decline, cancel } = useCertificateRequests(tab);
   const [deciding, setDeciding] = useState<{ request: CertificateRequest; approve: boolean } | null>(null);
@@ -35,7 +38,7 @@ export default function CertificatesPage() {
   const columns = useMemo(() => [
     { key: 'student_name', header: 'Student', render: (r: CertificateRequest) => (
       <div>
-        <Link to={`/admin/enrollments/${r.enrollment_id}`} className="font-medium hover:underline">{r.student_name}</Link>
+        <Link to={learnerPath(r.enrollment_id, canOpenEnrolment)} className="font-medium hover:underline">{r.student_name}</Link>
         <p className="text-xs text-muted-foreground">{r.program_name}{r.cohort_label ? ` · ${r.cohort_label}` : ''}</p>
       </div>
     ) },
@@ -78,7 +81,7 @@ export default function CertificatesPage() {
         {r.code && <Button asChild size="sm" variant="outline"><Link to={`/certificate/${r.code}`} target="_blank">View</Link></Button>}
       </div>
     ) },
-  ], [isOwner, cancel]);
+  ], [isOwner, cancel, canOpenEnrolment]);
 
   return (
     <div>

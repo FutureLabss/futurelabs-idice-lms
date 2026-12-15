@@ -24,12 +24,23 @@ vi.mock('@/hooks/useDropouts', () => ({
   useDropouts: () => ({ data: rows, loading: false, error: null, refetch: vi.fn(), move, resolve }),
 }));
 vi.mock('@/lib/untypedRpc', () => ({ untypedRpc: (...a: unknown[]) => rpc(...a) }));
+let roles = ['admin'];
+vi.mock('@/hubs/HubProvider', () => ({ useHub: () => ({ hasRole: (...r: string[]) => r.some((x) => roles.includes(x)) }) }));
 
 const withClient = (ui: React.ReactNode) =>
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>;
 
 describe('DropoutsPage', () => {
-  beforeEach(() => { vi.clearAllMocks(); rows = [dropout()]; });
+  beforeEach(() => { vi.clearAllMocks(); rows = [dropout()]; roles = ['admin']; });
+
+  it('links the learner to the full enrolment for admins and to the learner page for managers', () => {
+    const { unmount } = render(<MemoryRouter><DropoutsPage /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Ada Obi' })).toHaveAttribute('href', '/admin/enrollments/e1');
+    unmount();
+    roles = ['manager'];
+    render(<MemoryRouter><DropoutsPage /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Ada Obi' })).toHaveAttribute('href', '/admin/learners/e1');
+  });
 
   it('shows the student, their last attendance, guardian and balance', () => {
     render(<MemoryRouter><DropoutsPage /></MemoryRouter>);
