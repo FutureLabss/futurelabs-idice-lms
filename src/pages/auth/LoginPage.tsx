@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -129,6 +129,12 @@ export default function LoginPage() {
                 <Input id="password" name="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required minLength={6} className="mt-1.5" />
               </div>
             )}
+            {isRegister && (
+              <p className="text-xs text-muted-foreground">
+                We use these details only to contact you about enrolling. See our{' '}
+                <Link to="/privacy" target="_blank" className="text-primary hover:underline">privacy notice</Link>.
+              </p>
+            )}
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Loading...' : isForgot ? 'Send Reset Link' : isRegister ? 'Submit' : 'Sign In'}
             </Button>
@@ -152,6 +158,9 @@ export default function LoginPage() {
               </button>
             </p>
           ) : null}
+          <p className="mt-6 text-center text-xs">
+            <Link to="/privacy" className="text-muted-foreground hover:underline">Privacy notice</Link>
+          </p>
         </div>
       </div>
     </div>

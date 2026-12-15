@@ -7,6 +7,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { CheckCircle, Upload, GraduationCap } from 'lucide-react';
 import { hubStorageFolder } from '@/hubs/usePublicHub';
+import { hubSlug } from '@/hubs/resolveHub';
+import { untypedRpc } from '@/lib/untypedRpc';
+import { usePrivacyNotice } from '@/hooks/usePrivacyNotice';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export default function EnrollPage() {
   const [programs, setPrograms] = useState<any[]>([]);
@@ -26,9 +30,14 @@ export default function EnrollPage() {
     total_amount: '',
   });
 
+  const { data: notice } = usePrivacyNotice();
+  const [agreed, setAgreed] = useState(false);
+
+  // Before sign-in there is no x-hub-id, so RLS shows nothing: read through the public RPCs.
   useEffect(() => {
-    supabase.from('programs').select('*').eq('active', true).then(({ data }) => setPrograms(data || []));
-    supabase.from('cohorts').select('*').then(({ data }) => setCohorts(data || []));
+    const slug = hubSlug();
+    supabase.rpc('get_public_programs', { p_slug: slug }).then(({ data }) => setPrograms(data || []));
+    untypedRpc('get_public_cohorts', { p_slug: slug }).then(({ data }) => setCohorts((data as any[]) || []));
   }, []);
 
   const filteredCohorts = cohorts.filter(c => c.program_id === form.program_id);
@@ -70,6 +79,10 @@ export default function EnrollPage() {
       toast.error('Please upload your payment receipt');
       return;
     }
+    if (notice && !agreed) {
+      toast.error('Please read and accept the privacy notice');
+      return;
+    }
 
     setLoading(true);
 
@@ -77,56 +90,21 @@ export default function EnrollPage() {
       const totalAmount = parseFloat(form.total_amount);
       if (isNaN(totalAmount) || totalAmount <= 0) throw new Error('Invalid amount');
 
-      // Duplicate guard. This used to check email alone, which never fired: every
-      // duplicate we found in Jan-Sep 2026 used a second email address, while the
-      // phone number stayed the same. Six students were enrolled twice that way and
-      // N380,000 of income was counted twice.
-      //
-      // Phone is checked within the same programme only. Siblings share a parent's
-      // number and enrol on different courses (one family has three on three courses),
-      // so a bare phone check would reject them. Same number AND same course is the
-      // duplicate signature - with the one exception of twins on one course, who
-      // are told to call the desk rather than being silently turned away.
-      const phoneDigits = (form.phone || '').replace(/[^0-9]/g, '').slice(-10);
-      const { data: byEmail } = await supabase
-        .from('enrollments')
-        .select('id')
-        .eq('program_id', form.program_id)
-        .ilike('email', form.email.trim())
-        .not('enrollment_status', 'in', '("cancelled","withdrawn")')
-        .maybeSingle();
-      if (byEmail) throw new Error('An enrollment for this email already exists for the selected program.');
+      // submit_public_enrollment refuses a duplicate (same email, or same phone on the
+      // same programme) and, once a notice is published, an enrolment without consent.
+      const { error } = await untypedRpc('submit_public_enrollment', {
+        p_slug: hubSlug(),
+        p_full_name: form.full_name,
+        p_email: form.email,
+        p_phone: form.phone || null,
+        p_program_id: form.program_id,
+        p_total_amount: totalAmount,
+        p_payment_evidence_url: evidenceUrl,
+        p_cohort_id: form.cohort_id || null,
+        p_privacy_version: notice && agreed ? notice.version : null,
+      });
 
-      if (phoneDigits.length === 10) {
-        const { data: byPhone } = await supabase
-          .from('enrollments')
-          .select('id, full_name')
-          .eq('program_id', form.program_id)
-          .eq('phone_normalized', phoneDigits)
-          .not('enrollment_status', 'in', '("cancelled","withdrawn")')
-          .maybeSingle();
-        if (byPhone) {
-          throw new Error(
-            `This phone number is already enrolled on this programme (${byPhone.full_name}). ` +
-            'If you are enrolling a brother or sister on the same course, please call the front desk so we can set it up without creating a duplicate.'
-          );
-        }
-      }
-
-      const { data: enrollment, error } = await supabase.from('enrollments').insert({
-        full_name: form.full_name,
-        email: form.email,
-        phone: form.phone || null,
-        program_id: form.program_id,
-        cohort_id: form.cohort_id || null,
-        total_amount: totalAmount,
-        payment_type: 'offline',
-        payment_evidence_url: evidenceUrl,
-        verification_status: 'pending',
-        enrollment_status: 'pending',
-      } as any).select().single();
-
-      if (error) throw error;
+      if (error) throw new Error(error.message);
       setSubmitted(true);
     } catch (err: any) {
       toast.error(err.message);
@@ -140,6 +118,7 @@ export default function EnrollPage() {
     setForm({ full_name: '', email: '', phone: '', program_id: '', cohort_id: '', total_amount: '' });
     setEvidenceUrl('');
     setEvidenceFileName('');
+    setAgreed(false);
   };
 
   if (submitted) {
@@ -279,8 +258,21 @@ export default function EnrollPage() {
             </div>
           </div>
 
+          {notice && (
+            <div className="border-t border-border pt-6">
+              <label className="flex items-start gap-3 text-sm">
+                <Checkbox checked={agreed} onCheckedChange={v => setAgreed(v === true)} className="mt-0.5" aria-label="I agree to the privacy notice" />
+                <span>
+                  I have read the{' '}
+                  <a href="/privacy" target="_blank" rel="noopener" className="text-primary hover:underline">privacy notice</a>{' '}
+                  and agree to my data being used as it describes. If I am under 18, my parent or guardian agrees too.
+                </span>
+              </label>
+            </div>
+          )}
+
           <div className="pt-4">
-            <Button type="submit" disabled={loading || !evidenceUrl} className="w-full h-12 text-base">
+            <Button type="submit" disabled={loading || !evidenceUrl || (!!notice && !agreed)} className="w-full h-12 text-base">
               {loading ? 'Submitting...' : 'Submit Enrollment'}
             </Button>
             <p className="text-xs text-muted-foreground text-center mt-3">

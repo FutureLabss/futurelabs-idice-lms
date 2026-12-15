@@ -15,6 +15,13 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { KeyRound, Loader2 } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { PRIVACY_NOTICE_STARTER, usePrivacyNotice, usePublishPrivacyNotice } from '@/hooks/usePrivacyNotice';
+import { useHubFormat } from '@/lib/hubFormat';
 
 const SECRET_LABELS: Record<string, string> = {
   paystack_secret_key: 'Paystack secret key',
@@ -128,6 +135,7 @@ export default function SettingsPage() {
           <TabsTrigger value="money">Money</TabsTrigger>
           <TabsTrigger value="reminders">Reminders</TabsTrigger>
           <TabsTrigger value="certificate">Certificate</TabsTrigger>
+          <TabsTrigger value="privacy">Privacy</TabsTrigger>
           <TabsTrigger value="secrets">Secrets</TabsTrigger>
         </TabsList>
         <TabsContent value="brand" className="grid gap-4 pt-4 sm:grid-cols-2">
@@ -166,10 +174,65 @@ export default function SettingsPage() {
           {field('signature_path', 'Signature image', `${hub.id}/signature.png`)}
           {field('certificate_logo_path', 'Certificate logo', `${hub.id}/logo.svg`)}
         </TabsContent>
+        <TabsContent value="privacy" className="pt-4">
+          <PrivacyNoticeEditor />
+        </TabsContent>
         <TabsContent value="secrets" className="pt-4">
           <HubSecrets />
         </TabsContent>
       </Tabs>
+    </div>
+  );
+}
+
+// Each publish is a new, permanent version; learners accept it on their next sign-in.
+function PrivacyNoticeEditor() {
+  const { data: notice, loading } = usePrivacyNotice();
+  const publish = usePublishPrivacyNotice();
+  const fmt = useHubFormat();
+  const [body, setBody] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+
+  if (loading) return <Loader2 className="h-5 w-5 animate-spin text-primary" />;
+  const text = body ?? notice?.body ?? PRIVACY_NOTICE_STARTER;
+  const changed = text.trim() !== (notice?.body ?? '').trim();
+
+  return (
+    <div className="space-y-4">
+      {notice ? (
+        <p className="text-sm text-muted-foreground">
+          Version {notice.version}, published {fmt.date(notice.published_at)}. Learners see it at{' '}
+          <a href="/privacy" target="_blank" rel="noopener" className="text-primary hover:underline">/privacy</a>.
+        </p>
+      ) : (
+        <p className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
+          No notice is published, so nobody is asked for consent yet. The text below is a starting point:
+          check it against how idice really handles data, and with your legal adviser, before publishing.
+        </p>
+      )}
+      <div>
+        <Label htmlFor="privacy-body">Notice text</Label>
+        <Textarea id="privacy-body" rows={18} value={text} onChange={(e) => setBody(e.target.value)} className="mt-1.5 font-mono text-xs" />
+      </div>
+      <Button disabled={!changed || !text.trim() || publish.isPending} onClick={() => setConfirming(true)}>
+        {notice ? `Publish as version ${notice.version + 1}` : 'Publish version 1'}
+      </Button>
+
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Publish this privacy notice?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Every learner will have to read and accept it the next time they sign in, and the public
+              enrolment form will require it. Published versions cannot be edited or deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => publish.mutate(text, { onSuccess: () => setBody(null) })}>Publish</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

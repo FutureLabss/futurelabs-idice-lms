@@ -18,7 +18,7 @@ import { toast } from 'sonner';
 import { useCertificates } from '@/hooks/useCertificates';
 import { CertificateAction } from '@/components/certificates/CertificateAction';
 import { SwitchProgramDialog } from '@/components/enrollment/SwitchProgramDialog';
-import { formatMoney, hubLocale } from '@/lib/hubFormat';
+import { formatDate, formatMoney, hubLocale } from '@/lib/hubFormat';
 
 interface FieldValue {
   id: string;
@@ -464,6 +464,9 @@ export default function EnrollmentDetailPage() {
             ['Amount Paid', formatCurrency(Number(enrollment.amount_paid))],
             ['Outstanding', formatCurrency(Number(enrollment.outstanding_balance || 0))],
             ['Enrolled', enrollment.first_payment_date ? new Date(enrollment.first_payment_date).toLocaleDateString(hubLocale()) : '—'],
+            ['Privacy consent', enrollment.privacy_consent_version
+              ? `Version ${enrollment.privacy_consent_version}, ${formatDate(enrollment.privacy_consent_at!)}`
+              : 'not given yet'],
           ].map(([label, value]) => (
             <div key={label as string}>
               <p className="text-xs text-muted-foreground">{label}</p>

@@ -16,6 +16,7 @@ const SetPasswordPage = lazy(() => import('@/pages/auth/SetPasswordPage'));
 const ReconnectPage = lazy(() => import('@/pages/public/ReconnectPage'));
 const CertificatePage = lazy(() => import('@/pages/public/CertificatePage'));
 const EnrollPage = lazy(() => import('@/pages/public/EnrollPage'));
+const PrivacyPage = lazy(() => import('@/pages/public/PrivacyPage'));
 const StudentSignupPage = lazy(() => import('@/pages/public/StudentSignupPage'));
 const AcceptInvitationPage = lazy(() => import('@/pages/public/AcceptInvitationPage'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
@@ -105,6 +106,7 @@ function HubRoutes() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/enroll" element={<EnrollPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/certificate/:code" element={<CertificatePage />} />
         <Route path="/reconnect/:token" element={<ReconnectPage />} />
         <Route path="/students/:id" element={<StudentSignupPage />} />
