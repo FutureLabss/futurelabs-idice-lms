@@ -17,6 +17,7 @@ const ReconnectPage = lazy(() => import('@/pages/public/ReconnectPage'));
 const CertificatePage = lazy(() => import('@/pages/public/CertificatePage'));
 const EnrollPage = lazy(() => import('@/pages/public/EnrollPage'));
 const SessionsPage = lazy(() => import('@/pages/admin/SessionsPage'));
+const DataSupportPage = lazy(() => import('@/pages/admin/DataSupportPage'));
 const PrivacyPage = lazy(() => import('@/pages/public/PrivacyPage'));
 const ReportConcernPage = lazy(() => import('@/pages/shared/ReportConcernPage'));
 const SafeguardingCasesPage = lazy(() => import('@/pages/shared/SafeguardingCasesPage'));
@@ -76,6 +77,7 @@ const StudentPaymentsPage = lazy(() => import('@/pages/student/StudentPaymentsPa
 const StudentNotificationsPage = lazy(() => import('@/pages/student/StudentNotificationsPage'));
 const StudentClassroomsPage = lazy(() => import('@/pages/student/StudentClassroomsPage'));
 const StudentClassroomPage = lazy(() => import('@/pages/student/StudentClassroomPage'));
+const StudentDataSupportPage = lazy(() => import('@/pages/student/StudentDataSupportPage'));
 const OrgDashboard = lazy(() => import('@/pages/org/OrgDashboard'));
 const OrgEnrollmentsPage = lazy(() => import('@/pages/org/OrgEnrollmentsPage'));
 const OrgReportsPage = lazy(() => import('@/pages/org/OrgReportsPage'));
@@ -240,6 +242,7 @@ function HubAppRoutes() {
               <Route path="/admin/certificates" element={<CertificatesPage />} />
               <Route path="/admin/dropouts" element={<DropoutsPage />} />
               <Route path="/admin/sessions" element={<SessionsPage />} />
+              <Route path="/admin/data-support" element={<DataSupportPage />} />
               <Route path="/admin/staff-invitations" element={<StaffInvitationsAdminPage />} />
             </Route>
 
@@ -264,6 +267,7 @@ function HubAppRoutes() {
             <Route path="/student/notifications" element={<StudentNotificationsPage />} />
             <Route path="/student/classrooms" element={<StudentClassroomsPage />} />
             <Route path="/student/classrooms/:id" element={<StudentClassroomPage />} />
+            <Route path="/student/data-support" element={<StudentDataSupportPage />} />
 
             {/* Sponsor organisations */}
             <Route path="/org" element={<OrgDashboard />} />

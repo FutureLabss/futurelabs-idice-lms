@@ -2111,6 +2111,39 @@ isOneToOne: true
                     "comment"?: string | null,"criterion_id"?: string,"hub_id"?: string,"id"?: string,"level"?: number,"rated_at"?: string,"rated_by"?: string | null,"submission_id"?: string
                   }
                   Relationships: []
+                },"data_support_awards": {
+                  Row: {
+                    "approved_at": string | null,"approved_by": string | null,"cohort_id": string | null,"created_at": string,"data_mb": number,"decline_reason": string | null,"declined_at": string | null,"declined_by": string | null,"hub_id": string,"id": string,"milestone_id": string,"network": string | null,"phone": string | null,"progress": Json,"reference": string | null,"sent_at": string | null,"sent_by": string | null,"status": string,"student_id": string | null,"student_name": string,"unit_cost": number | null
+                  }
+                  Insert: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"cohort_id"?: string | null,"created_at"?: string,"data_mb": number,"decline_reason"?: string | null,"declined_at"?: string | null,"declined_by"?: string | null,"hub_id"?: string,"id"?: string,"milestone_id": string,"network"?: string | null,"phone"?: string | null,"progress"?: Json,"reference"?: string | null,"sent_at"?: string | null,"sent_by"?: string | null,"status": string,"student_id"?: string | null,"student_name": string,"unit_cost"?: number | null
+                  }
+                  Update: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"cohort_id"?: string | null,"created_at"?: string,"data_mb"?: number,"decline_reason"?: string | null,"declined_at"?: string | null,"declined_by"?: string | null,"hub_id"?: string,"id"?: string,"milestone_id"?: string,"network"?: string | null,"phone"?: string | null,"progress"?: Json,"reference"?: string | null,"sent_at"?: string | null,"sent_by"?: string | null,"status"?: string,"student_id"?: string | null,"student_name"?: string,"unit_cost"?: number | null
+                  }
+                  Relationships: []
+                },"data_support_lines": {
+                  Row: {
+                    "hub_id": string,"id": string,"network": string,"phone": string,"updated_at": string,"user_id": string
+                  }
+                  Insert: {
+                    "hub_id"?: string,"id"?: string,"network": string,"phone": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "hub_id"?: string,"id"?: string,"network"?: string,"phone"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: []
+                },"data_support_milestones": {
+                  Row: {
+                    "assess_from": string | null,"created_at": string,"data_mb": number,"description": string | null,"hub_id": string,"id": string,"min_assignments_submitted": number | null,"min_attendance_pct": number | null,"min_classes_attended": number | null,"position": number,"requires_capstone": boolean,"session_id": string,"title": string,"unit_cost": number | null,"updated_at": string
+                  }
+                  Insert: {
+                    "assess_from"?: string | null,"created_at"?: string,"data_mb": number,"description"?: string | null,"hub_id"?: string,"id"?: string,"min_assignments_submitted"?: number | null,"min_attendance_pct"?: number | null,"min_classes_attended"?: number | null,"position"?: number,"requires_capstone"?: boolean,"session_id": string,"title": string,"unit_cost"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "assess_from"?: string | null,"created_at"?: string,"data_mb"?: number,"description"?: string | null,"hub_id"?: string,"id"?: string,"min_assignments_submitted"?: number | null,"min_attendance_pct"?: number | null,"min_classes_attended"?: number | null,"position"?: number,"requires_capstone"?: boolean,"session_id"?: string,"title"?: string,"unit_cost"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: []
                 },"program_sessions": {
                   Row: {
                     "attrition_buffer_pct": number,"created_at": string,"end_date": string | null,"enrolment_target": number | null,"hub_id": string,"id": string,"name": string,"start_date": string | null,"updated_at": string

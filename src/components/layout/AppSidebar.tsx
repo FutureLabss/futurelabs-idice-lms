@@ -37,6 +37,7 @@ import {
   Activity,
   Award,
   UserMinus,
+  Signal,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -65,6 +66,7 @@ const adminNav = [
   { to: '/admin/classrooms', icon: School, label: 'Classrooms' },
   { to: '/admin/cohorts', icon: BookOpen, label: 'Cohorts' },
   { to: '/admin/sessions', icon: CalendarRange, label: 'Sessions & Tracks' },
+  { to: '/admin/data-support', icon: Signal, label: 'Data Support' },
   { to: '/admin/certificates', icon: Award, label: 'Certificates' },
   { to: '/admin/dropouts', icon: UserMinus, label: 'Dropped off' },
   { to: '/admin/staff-invitations', icon: Mail, label: 'Staff Invitations' },
@@ -79,6 +81,7 @@ const adminNav = [
 const studentNav = [
   { to: '/student', icon: LayoutDashboard, label: 'My Dashboard' },
   { to: '/student/classrooms', icon: School, label: 'My Classrooms' },
+  { to: '/student/data-support', icon: Signal, label: 'Data Support' },
   { to: '/student/notifications', icon: Bell, label: 'Notifications' },
   { to: '/student/invoices', icon: FileText, label: 'My Invoices' },
   { to: '/student/payments', icon: CreditCard, label: 'Payment History' },
