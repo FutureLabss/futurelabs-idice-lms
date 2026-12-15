@@ -16,7 +16,7 @@ export function AppLayout() {
   return (
     <div className="min-h-screen bg-background">
       {/* Desktop sidebar (fixed) */}
-      <div className="hidden lg:block">
+      <div className="hidden lg:block print:hidden">
         <AppSidebar />
       </div>
 
@@ -28,9 +28,9 @@ export function AppLayout() {
         </SheetContent>
       </Sheet>
 
-      <main className="lg:ml-64 min-h-screen">
+      <main className="lg:ml-64 print:ml-0 min-h-screen">
         {/* Mobile top bar */}
-        <header className="lg:hidden sticky top-0 z-30 flex items-center gap-3 px-4 h-14 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <header className="lg:hidden print:hidden sticky top-0 z-30 flex items-center gap-3 px-4 h-14 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
           <Button
             variant="ghost"
             size="icon"

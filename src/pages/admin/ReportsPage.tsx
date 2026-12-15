@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import * as XLSX from 'xlsx';
 import { supabase } from '@/lib/supabase';
+import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { StatCard } from '@/components/shared/StatCard';
 import { Button } from '@/components/ui/button';
@@ -9,8 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Download, Users, FileText, CreditCard, TrendingUp, ClipboardList } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Download, Users, FileText, CreditCard, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import { formatMoney, hubLocale, currencySymbol } from '@/lib/hubFormat';
@@ -246,16 +246,12 @@ export default function ReportsPage() {
         title="Reports & Analytics"
         description="Visualize data and export enrollment reports"
         actions={
-          <>
-            <Button variant="outline" asChild>
-              <Link to="/admin/reports/pind">
-                <ClipboardList className="h-4 w-4 mr-2" /> PIND Partner Report
-              </Link>
-            </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" asChild><Link to="/admin/reports/afrilabs">AfriLabs report</Link></Button>
             <Button onClick={openExport}>
               <Download className="h-4 w-4 mr-2" /> Export
             </Button>
-          </>
+          </div>
         }
       />
 
